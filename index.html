@@ -427,7 +427,7 @@
       'PRTSTREET','GEETHANAGAR','BOYASTREET','DURGANAGAR-01'
     ];
 
-    let currentModule = 'property'; // 'property' or 'water'
+    let currentModule = 'property';
     let masterRows = REFERENCE_BOUNDARIES.map(b => ({ boundary: b, total: 0, balance: 0 }));
     let collections = [];
     let lastUpdatedLabel = 'No data uploaded yet';
@@ -664,7 +664,6 @@
       document.body.classList.toggle('commissioner-mode', on);
     }
 
-    // One-Click Share as Image (WhatsApp / External Apps)
     async function shareAsImage() {
       const btn = document.getElementById('shareImgBtn');
       const card = document.getElementById('reportCard');
@@ -693,7 +692,6 @@
               files: [file]
             });
           } else {
-            // Desktop fallback: download PNG
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -789,8 +787,7 @@
         document.getElementById('modalTitle').textContent = 'Update Weekly Master (CSV)';
         box.innerHTML =
           buildSelect('colBoundary', 'Sachivalayam / Boundary Name Column *', headers, ['sachivalayam', 'boundary', 'ward']) +
-          buildSelect('colTotal', 'Total Column *', headers, ['total', 'assessment', 'connection']) +
-          buildSelect('colBalance', 'Balance Column *', headers, ['balance', 'pending']);
+          buildSelect('colTotal', 'Total Assessment / Connection Count Column *', headers, ['total', 'assessment', 'connection', 'count']);
       }
       document.getElementById('uploadModal').classList.add('open');
     }
@@ -831,11 +828,9 @@
       } else {
         const bCol = document.getElementById('colBoundary').value;
         const tCol = document.getElementById('colTotal').value;
-        const balCol = document.getElementById('colBalance').value;
         payloadRows = rows.filter(r => r[bCol]).map(r => ({
           boundary: String(r[bCol]).trim(),
-          total: Number(String(r[tCol]).replace(/[^0-9.\-]/g, '')) || 0,
-          balance: Number(String(r[balCol]).replace(/[^0-9.\-]/g, '')) || 0
+          total: Number(String(r[tCol]).replace(/[^0-9.\-]/g, '')) || 0
         }));
       }
 
@@ -874,7 +869,7 @@
       } else if (type === 'balance') {
         csv = 'Sachivalayam,Balance\nSIVANAGAR,600\nSANJAYNAGAR,340\n';
       } else {
-        csv = 'Sachivalayam,Total,Balance\nSIVANAGAR,1076,607\nSANJAYNAGAR,715,345\n';
+        csv = 'Boundary Name,Assessment Count\nSIVANAGAR,1076\nSANJAYNAGAR,715\n';
       }
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
