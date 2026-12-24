@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dharmavaram Municipality - Property Tax Collections Portal</title>
+  <style>
+    :root {
+      --maroon-dark: #4a0000;
+      --maroon-mid: #7d0000;
+      --maroon-light: #a30000;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #1f2937;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #f3f4f6; }
+    .btn-primary {
+      background: var(--maroon-mid);
+      color: #fff;
+      border-color: var(--maroon-dark);
+    }
+    .btn-primary:hover { background: var(--maroon-dark); }
+    .btn-green {
+      background: #15803d;
+      color: #fff;
+      border-color: #166534;
+    }
+    .btn-green:hover { background: #166534; }
+    .btn-blue {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1e40af;
+    }
+    .btn-blue:hover { background: #1e40af; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .sync-badge.live { background: #dcfce7; color: #166534; }
+    .sync-badge.loading { background: #fef9c3; color: #854d0e; }
+    .sync-badge.error { background: #fee2e2; color: #991b1b; }
+
+    /* Date Range Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      padding-top: 8px;
+      border-top: 1px dashed #e5e7eb;
+    }
+    .filter-bar input[type="date"] {
+      padding: 5px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    /* Commissioner View Toggle */
+    body.commissioner-mode .toolbar { display: none; }
+    .exit-commissioner {
+      display: none;
+      margin-bottom: 10px;
+      text-align: right;
+    }
+    body.commissioner-mode .exit-commissioner { display: block; }
+
+    /* Printable Report Card */
+    .report-card {
+      background: #fff;
+      border: 2px solid #111;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    .last-updated-bar {
+      background: #f9fafb;
+      border-bottom: 1px solid #d1d5db;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .report-banner {
+      background: linear-gradient(180deg, var(--maroon-light) 0%, var(--maroon-mid) 45%, var(--maroon-dark) 100%);
+      color: #fff;
+      padding: 12px 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .report-banner .brand-left {
+      position: absolute;
+      left: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      opacity: 0.92;
+    }
+    .report-banner h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: var(--maroon-mid);
+      color: #fff;
+      border: 1px solid #5c0000;
+      padding: 7px 8px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      user-select: none;
+    }
+    thead tr.group-row th {
+      background: var(--maroon-dark);
+      font-size: 13px;
+      letter-spacing: 0.3px;
+    }
+    thead th.sortable { cursor: pointer; }
+    thead th.sortable:hover { background: #600000; }
+    .sort-arrow {
+      font-size: 10px;
+      margin-left: 4px;
+      opacity: 0.85;
+    }
+
+    tbody td {
+      border: 1px solid #333;
+      padding: 5px 8px;
+      font-weight: 600;
+      color: #111;
+    }
+    tbody td.col-sno { text-align: center; width: 48px; background: #fff; }
+    tbody td.col-name { text-align: left; font-weight: 700; background: #fff; }
+    tbody td.col-num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody td.col-center { text-align: center; font-variant-numeric: tabular-nums; }
+
+    tfoot td {
+      background: var(--maroon-dark);
+      color: #fff;
+      border: 1px solid #2b0000;
+      padding: 8px 8px;
+      font-weight: 800;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    tfoot td.col-label { text-align: left; }
+    tfoot td.col-num { text-align: right; }
+    tfoot td.col-center { text-align: center; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      background: var(--maroon-dark);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 { font-size: 16px; }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    .form-group select,
+    .form-group input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .modal-note {
+      font-size: 12px;
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .modal-footer {
+      padding: 12px 16px;
+      background: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      body { background: #fff; padding: 0; }
+      .toolbar, .exit-commissioner, .modal-backdrop { display: none !important; }
+      .report-card { border: 1.5px solid #000; box-shadow: none; }
+      table { font-size: 10.5px; }
+      tbody td, thead th { padding: 3px 5px; }
+      tfoot td { padding: 5px 5px; font-size: 11px; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="exit-commissioner">
+      <button class="btn btn-sm" onclick="toggleCommissioner(false)">← Show Controls</button>
+    </div>
+
+    <!-- Admin Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="triggerFile('collections')">Upload Collection Report (CSV)</button>
+          <button class="btn btn-blue" onclick="triggerFile('balance')">Upload Balance CSV</button>
+          <button class="btn btn-green" onclick="triggerFile('master')">Update Weekly Master (CSV)</button>
+        </div>
+        <div class="btn-group">
+          <span id="syncBadge" class="sync-badge">Checking live data...</span>
+          <button class="btn btn-sm" onclick="fetchLiveData()">↻ Refresh Live</button>
+          <button class="btn btn-sm" onclick="toggleCommissioner(true)">Commissioner View</button>
+          <button class="btn btn-sm btn-primary" onclick="window.print()">Download PDF / Print</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <strong>Date Range:</strong>
+        <input type="date" id="fromDate" onchange="applyCustomDateRange()" />
+        <span>to</span>
+        <input type="date" id="toDate" onchange="applyCustomDateRange()" />
+        <button class="btn btn-sm" onclick="setPreset('today')">Today</button>
+        <button class="btn btn-sm" onclick="setPreset('week')">Last 7 Days</button>
+        <button class="btn btn-sm" onclick="setPreset('month')">This Month</button>
+        <button class="btn btn-sm" onclick="setPreset('all')">Full Year (All)</button>
+        <span style="margin-left:auto; font-size:12px; color:#6b7280;">
+          Templates:
+          <button class="btn btn-sm" onclick="downloadTemplate('collections')">Collection</button>
+          <button class="btn btn-sm" onclick="downloadTemplate('balance')">Balance</button>
+          <button class="btn btn-sm" onclick="downloadTemplate('master')">Master</button>
+        </span>
+      </div>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none" onchange="handleFileSelected(event)" />
+
+    <!-- Printable Report Card -->
+    <div class="report-card">
+      <div class="last-updated-bar">
+        <span id="lastUpdatedText">Last Updated: Loading...</span>
+        <span id="rangeSummaryText">Showing: Today</span>
+      </div>
+
+      <div class="report-banner">
+        <span class="brand-left">DHARMAVARAM</span>
+        <h1>PROPERTY TAX COLLECTIONS</h1>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr class="group-row">
+              <th rowspan="2" class="sortable" onclick="sortBy('sno')">S. No <span class="sort-arrow" id="arr-sno">▲</span></th>
+              <th rowspan="2" class="sortable" onclick="sortBy('boundary')" style="text-align:left;">Boundary Name <span class="sort-arrow" id="arr-boundary">▲</span></th>
+              <th colspan="3">Assessments</th>
+              <th colspan="2" id="periodHeader">Today</th>
+            </tr>
+            <tr>
+              <th class="sortable" onclick="sortBy('total')">Total <span class="sort-arrow" id="arr-total">▲</span></th>
+              <th class="sortable" onclick="sortBy('collected')">Collected <span class="sort-arrow" id="arr-collected">▲</span></th>
+              <th class="sortable" onclick="sortBy('balance')">Balance <span class="sort-arrow" id="arr-balance">▲</span></th>
+              <th class="sortable" onclick="sortBy('receipts')">Receipts <span class="sort-arrow" id="arr-receipts">▼</span></th>
+              <th class="sortable" onclick="sortBy('amount')">Amount <span class="sort-arrow" id="arr-amount">▲</span></th>
+            </tr>
+          </thead>
+          <tbody id="reportBody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" class="col-label">Total</td>
+              <td class="col-num" id="totTotal">0</td>
+              <td class="col-num" id="totCollected">0</td>
+              <td class="col-num" id="totBalance">0</td>
+              <td class="col-center" id="totReceipts">0</td>
+              <td class="col-num" id="totAmount">₹ 0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload & Column Mapping Modal -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Upload CSV</h2>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-note">
+          ⚠️ Every upload <strong>completely replaces</strong> the previous file stored in Google Sheets for this tab.
+        </div>
+        <div id="mappingFields"></div>
+        <div class="form-group">
+          <label for="adminPin">Admin PIN *</label>
+          <input type="password" id="adminPin" placeholder="Enter Admin PIN (default: DMM2026)" />
+        </div>
+        <div id="uploadStatus" style="font-size:12px; font-weight:600; color:#1d4ed8;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="confirmUploadBtn" onclick="confirmUpload()">Replace & Save to Google Sheets</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyuBkzKyrUjFH5t-q3aHFkEZN9q788FABGb9ZIIzcbxXz5a-BZjSi7cB3vuXGyWVy_Pvg/exec';
+
+    // Pre-loaded fallback data (39 boundaries)
+    const REFERENCE_DATA = [
+      { boundary: 'SIVANAGAR', total: 1076, balance: 607, receipts: 13, amount: 45978 },
+      { boundary: 'SUNDARAIAHNAGAR', total: 1071, balance: 491, receipts: 10, amount: 32753 },
+      { boundary: 'DURGANAGAR-02', total: 1440, balance: 920, receipts: 10, amount: 30291 },
+      { boundary: 'LCKPURAM', total: 1225, balance: 784, receipts: 9, amount: 23328 },
+      { boundary: 'SANJAYNAGAR', total: 715, balance: 345, receipts: 9, amount: 49038 },
+      { boundary: 'PARTHASARADHINAGAR-02', total: 1498, balance: 848, receipts: 9, amount: 154208 },
+      { boundary: 'KESAVANAGAR', total: 1071, balance: 670, receipts: 8, amount: 16110 },
+      { boundary: 'INDIRAMMACOLONY', total: 1385, balance: 818, receipts: 8, amount: 6294 },
+      { boundary: 'NESEPETA', total: 1146, balance: 536, receipts: 8, amount: 39949 },
+      { boundary: 'LAKSHMINAGAR', total: 670, balance: 299, receipts: 8, amount: 27448 },
+      { boundary: 'TEACHARSCOLONY', total: 1030, balance: 621, receipts: 8, amount: 26271 },
+      { boundary: 'GANDHINAGAR', total: 786, balance: 375, receipts: 7, amount: 11895 },
+      { boundary: 'PARTHASARADHINAGAR-01', total: 731, balance: 429, receipts: 7, amount: 108003 },
+      { boundary: 'SHANTHINAGAR', total: 662, balance: 397, receipts: 6, amount: 15748 },
+      { boundary: 'RAMNAGAR', total: 904, balance: 497, receipts: 6, amount: 20839 },
+      { boundary: 'SAINAGAR', total: 894, balance: 396, receipts: 6, amount: 14790 },
+      { boundary: 'KETHIREDDY COLONY', total: 1366, balance: 719, receipts: 6, amount: 5459 },
+      { boundary: 'RAJENDRANAGAR', total: 819, balance: 497, receipts: 6, amount: 12802 },
+      { boundary: 'THARAKARAMAPURAM', total: 918, balance: 526, receipts: 6, amount: 4318 },
+      { boundary: 'BALAJINAGAR', total: 730, balance: 430, receipts: 5, amount: 13401 },
+      { boundary: 'KOTHAPETA', total: 717, balance: 408, receipts: 5, amount: 4953 },
+      { boundary: 'LINGASETTYPALYAM', total: 798, balance: 514, receipts: 5, amount: 7850 },
+      { boundary: 'YADAVASTREET', total: 716, balance: 418, receipts: 5, amount: 16271 },
+      { boundary: 'GOODSSHEDKOTTALU', total: 1073, balance: 696, receipts: 4, amount: 13246 },
+      { boundary: 'BRAHMINSTREET', total: 749, balance: 346, receipts: 4, amount: 46538 },
+      { boundary: 'MARKETSTREET', total: 641, balance: 312, receipts: 4, amount: 22145 },
+      { boundary: 'SARADANAGAR', total: 1293, balance: 799, receipts: 4, amount: 14505 },
+      { boundary: 'MARUTHINAGAR', total: 1258, balance: 748, receipts: 3, amount: 6567 },
+      { boundary: 'LONIKOTA', total: 970, balance: 518, receipts: 3, amount: 10808 },
+      { boundary: 'THIKKASWAMYNAGAR', total: 1007, balance: 650, receipts: 3, amount: 15074 },
+      { boundary: 'CHANDRABABUNAGAR', total: 817, balance: 488, receipts: 3, amount: 8184 },
+      { boundary: 'SBICOLONY', total: 744, balance: 355, receipts: 3, amount: 9485 },
+      { boundary: 'JJRNAGAR', total: 960, balance: 464, receipts: 3, amount: 12456 },
+      { boundary: 'INDIRANAGAR', total: 647, balance: 392, receipts: 3, amount: 7842 },
+      { boundary: 'BATTAALAPALLIROAD', total: 135, balance: 80, receipts: 2, amount: 2767 },
+      { boundary: 'PRTSTREET', total: 913, balance: 428, receipts: 2, amount: 2836 },
+      { boundary: 'GEETHANAGAR', total: 837, balance: 392, receipts: 2, amount: 9377 },
+      { boundary: 'BOYASTREET', total: 731, balance: 340, receipts: 1, amount: 3384 },
+      { boundary: 'DURGANAGAR-01', total: 695, balance: 349, receipts: 1, amount: 1000 }
+    ];
+
+    let masterRows = REFERENCE_DATA.map(r => ({ boundary: r.boundary, total: r.total, balance: r.balance }));
+    let collections = [];
+    let usingFallbackSample = true;
+    let lastUpdatedLabel = 'Sample Data';
+    let sortState = { key: 'receipts', dir: 'desc' };
+    let dateFilter = { from: '', to: '', label: 'Today' };
+    let pendingUpload = { mode: null, headers: [], rows: [] };
+
+    const norm = s => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    const fmtNum = n => Number(n || 0).toLocaleString('en-IN');
+    const fmtCur = n => '₹ ' + Number(n || 0).toLocaleString('en-IN');
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function normalizeDate(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim().split(' ')[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      return s;
+    }
+
+    function setBadge(text, cls) {
+      const el = document.getElementById('syncBadge');
+      el.textContent = text;
+      el.className = 'sync-badge ' + (cls || '');
+    }
+
+    async function fetchLiveData() {
+      setBadge('Syncing with Google Sheets...', 'loading');
+      try {
+        const res = await fetch(API_URL, { method: 'GET', cache: 'no-store' });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          if (Array.isArray(json.master) && json.master.length > 0) {
+            masterRows = json.master.map(m => ({
+              boundary: String(m.boundary).trim(),
+              total: Number(m.total) || 0,
+              balance: Number(m.balance) || 0
+            }));
+          }
+          if (Array.isArray(json.collections)) {
+            collections = json.collections.map(c => ({
+              date: normalizeDate(c.date),
+              boundary: String(c.boundary).trim(),
+              amount: Number(c.amount) || 0
+            }));
+          }
+          usingFallbackSample = collections.length === 0 && (!json.master || json.master.length === 0);
+          lastUpdatedLabel = json.lastUpdated || (usingFallbackSample ? 'Sample Data (Upload CSV to go live)' : 'Synced');
+          setBadge('Live • Google Sheets Connected', 'live');
+          renderTable();
+          return;
+        }
+        throw new Error(json.message || 'Sync error');
+      } catch (err) {
+        console.warn('Live fetch failed, showing fallback:', err);
+        setBadge('Offline / Fallback View', 'error');
+        renderTable();
+      }
+    }
+
+    function getHeatColor(val, min, max, inverse = false) {
+      if (max === min) return '#fef9c3';
+      let ratio = (val - min) / (max - min);
+      if (inverse) ratio = 1 - ratio;
+      // 0 = red (#f87171), 0.5 = yellow (#fde047), 1 = green (#6ee7b7)
+      let r, g, b;
+      if (ratio < 0.5) {
+        const t = ratio * 2;
+        r = Math.round(248 + (253 - 248) * t);
+        g = Math.round(135 + (224 - 135) * t);
+        b = Math.round(115 + (110 - 115) * t);
+      } else {
+        const t = (ratio - 0.5) * 2;
+        r = Math.round(253 + (110 - 253) * t);
+        g = Math.round(224 + (215 - 224) * t);
+        b = Math.round(110 + (155 - 110) * t);
+      }
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function buildDisplayRows() {
+      const agg = {};
+      if (usingFallbackSample) {
+        REFERENCE_DATA.forEach(r => {
+          agg[norm(r.boundary)] = { receipts: r.receipts, amount: r.amount };
+        });
+      } else {
+        collections.forEach(c => {
+          if (dateFilter.from && c.date < dateFilter.from) return;
+          if (dateFilter.to && c.date > dateFilter.to) return;
+          const k = norm(c.boundary);
+          if (!agg[k]) agg[k] = { receipts: 0, amount: 0 };
+          agg[k].receipts += 1;
+          agg[k].amount += Number(c.amount) || 0;
+        });
+      }
+
+      return masterRows.map(m => {
+        const a = agg[norm(m.boundary)] || { receipts: 0, amount: 0 };
+        const collected = Math.max(0, (Number(m.total) || 0) - (Number(m.balance) || 0));
+        return {
+          boundary: m.boundary,
+          total: Number(m.total) || 0,
+          collected: collected,
+          balance: Number(m.balance) || 0,
+          receipts: a.receipts,
+          amount: Math.round(a.amount)
+        };
+      });
+    }
+
+    function renderTable() {
+      const data = buildDisplayRows();
+      const { key, dir } = sortState;
+      const mult = dir === 'asc' ? 1 : -1;
+
+      data.sort((a, b) => {
+        if (key === 'boundary') return a.boundary.localeCompare(b.boundary) * mult;
+        if (key === 'sno') return 0;
+        return ((a[key] || 0) - (b[key] || 0)) * mult;
+      });
+
+      const balances = data.map(d => d.balance);
+      const receipts = data.map(d => d.receipts);
+      const amounts = data.map(d => d.amount);
+      const bMin = Math.min(...balances), bMax = Math.max(...balances);
+      const rMin = Math.min(...receipts), rMax = Math.max(...receipts);
+      const aMin = Math.min(...amounts), aMax = Math.max(...amounts);
+
+      const tbody = document.getElementById('reportBody');
+      let tTotal = 0, tColl = 0, tBal = 0, tRec = 0, tAmt = 0;
+
+      tbody.innerHTML = data.map((row, i) => {
+        tTotal += row.total;
+        tColl += row.collected;
+        tBal += row.balance;
+        tRec += row.receipts;
+        tAmt += row.amount;
+
+        return `
+          <tr>
+            <td class="col-sno">${i + 1}</td>
+            <td class="col-name">${row.boundary}</td>
+            <td class="col-num">${fmtNum(row.total)}</td>
+            <td class="col-num">${fmtNum(row.collected)}</td>
+            <td class="col-num" style="background:${getHeatColor(row.balance, bMin, bMax, true)}">${fmtNum(row.balance)}</td>
+            <td class="col-center" style="background:${getHeatColor(row.receipts, rMin, rMax, false)}">${fmtNum(row.receipts)}</td>
+            <td class="col-num" style="background:${getHeatColor(row.amount, aMin, aMax, false)}">${fmtCur(row.amount)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('totTotal').textContent = fmtNum(tTotal);
+      document.getElementById('totCollected').textContent = fmtNum(tColl);
+      document.getElementById('totBalance').textContent = fmtNum(tBal);
+      document.getElementById('totReceipts').textContent = fmtNum(tRec);
+      document.getElementById('totAmount').textContent = fmtCur(tAmt);
+
+      document.getElementById('lastUpdatedText').textContent = 'Last Updated: ' + lastUpdatedLabel;
+      document.getElementById('periodHeader').textContent = dateFilter.label;
+      document.getElementById('rangeSummaryText').textContent = 'Period: ' + dateFilter.label;
+
+      document.querySelectorAll('.sort-arrow').forEach(el => el.textContent = '▲');
+      const activeArrow = document.getElementById('arr-' + key);
+      if (activeArrow) activeArrow.textContent = dir === 'asc' ? '▲' : '▼';
+    }
+
+    function sortBy(key) {
+      if (sortState.key === key) {
+        sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortState.key = key;
+        sortState.dir = key === 'boundary' ? 'asc' : 'desc';
+      }
+      renderTable();
+    }
+
+    function setPreset(type) {
+      const today = getTodayISO();
+      const d = new Date();
+      if (type === 'today') {
+        dateFilter = { from: today, to: today, label: 'Today' };
+      } else if (type === 'week') {
+        d.setDate(d.getDate() - 6);
+        const f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        dateFilter = { from: f, to: today, label: 'Last 7 Days' };
+      } else if (type === 'month') {
+        const f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+        dateFilter = { from: f, to: today, label: 'This Month' };
+      } else {
+        dateFilter = { from: '', to: '', label: 'Full Year' };
+      }
+      document.getElementById('fromDate').value = dateFilter.from;
+      document.getElementById('toDate').value = dateFilter.to;
+      renderTable();
+    }
+
+    function applyCustomDateRange() {
+      const from = document.getElementById('fromDate').value;
+      const to = document.getElementById('toDate').value;
+      let label = 'Full Year';
+      if (from && to) label = from === to ? from : `${from} to ${to}`;
+      else if (from) label = `From ${from}`;
+      else if (to) label = `Up to ${to}`;
+      dateFilter = { from, to, label };
+      renderTable();
+    }
+
+    function toggleCommissioner(on) {
+      document.body.classList.toggle('commissioner-mode', on);
+    }
+
+    // CSV Parser (handles quoted commas)
+    function parseCSV(text) {
+      const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim().length > 0);
+      const parseLine = line => {
+        const out = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === ',' && !inQ) {
+            out.push(cur.trim()); cur = '';
+          } else cur += ch;
+        }
+        out.push(cur.trim());
+        return out;
+      };
+      const headers = parseLine(lines[0] || '');
+      const rows = lines.slice(1).map(l => {
+        const vals = parseLine(l);
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = vals[i] || '');
+        return obj;
+      });
+      return { headers, rows };
+    }
+
+    function triggerFile(mode) {
+      pendingUpload.mode = mode;
+      const inp = document.getElementById('csvFileInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleFileSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const parsed = parseCSV(ev.target.result);
+        pendingUpload.headers = parsed.headers;
+        pendingUpload.rows = parsed.rows;
+        openMappingModal();
+      };
+      reader.readAsText(file);
+    }
+
+    function buildSelect(id, label, headers, keywords) {
+      const opts = headers.map(h => {
+        const low = h.toLowerCase();
+        const sel = keywords.some(k => low.includes(k)) ? 'selected' : '';
+        return `<option value="${h.replace(/"/g, '&quot;')}" ${sel}>${h}</option>`;
+      }).join('');
+      return `<div class="form-group"><label>${label}</label><select id="${id}">${opts}</select></div>`;
+    }
+
+    function openMappingModal() {
+      const { mode, headers } = pendingUpload;
+      const box = document.getElementById('mappingFields');
+      document.getElementById('uploadStatus').textContent = '';
+
+      if (mode === 'collections') {
+        document.getElementById('modalTitle').textContent = 'Upload Collection Report (CSV)';
+        box.innerHTML =
+          buildSelect('colBoundary', 'Sachivalayam / Boundary Name Column *', headers, ['sachivalayam', 'boundary', 'ward', 'secretariat']) +
+          buildSelect('colDate', 'Payment / Receipt Date Column *', headers, ['date', 'receipt date', 'payment']) +
+          buildSelect('colAmount', 'Amount Paid Column *', headers, ['amount', 'total', 'paid', 'collection']);
+      } else if (mode === 'balance') {
+        document.getElementById('modalTitle').textContent = 'Upload Balance Assessments (CSV)';
+        box.innerHTML =
+          buildSelect('colBoundary', 'Sachivalayam / Boundary Name Column *', headers, ['sachivalayam', 'boundary', 'ward']) +
+          buildSelect('colBalance', 'Balance Assessments Column *', headers, ['balance', 'pending', 'unpaid']);
+      } else {
+        document.getElementById('modalTitle').textContent = 'Update Weekly Master (CSV)';
+        box.innerHTML =
+          buildSelect('colBoundary', 'Sachivalayam / Boundary Name Column *', headers, ['sachivalayam', 'boundary', 'ward']) +
+          buildSelect('colTotal', 'Total Assessments Column *', headers, ['total', 'assessment']) +
+          buildSelect('colBalance', 'Balance Assessments Column *', headers, ['balance', 'pending']);
+      }
+      document.getElementById('uploadModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('uploadModal').classList.remove('open');
+    }
+
+    async function confirmUpload() {
+      const pin = document.getElementById('adminPin').value.trim();
+      const statusEl = document.getElementById('uploadStatus');
+      const btn = document.getElementById('confirmUploadBtn');
+      if (!pin) {
+        statusEl.style.color = '#991b1b';
+        statusEl.textContent = 'Please enter the Admin PIN.';
+        return;
+      }
+
+      const { mode, rows } = pendingUpload;
+      let payloadRows = [];
+
+      if (mode === 'collections') {
+        const bCol = document.getElementById('colBoundary').value;
+        const dCol = document.getElementById('colDate').value;
+        const aCol = document.getElementById('colAmount').value;
+        payloadRows = rows
+          .filter(r => r[bCol])
+          .map(r => ({
+            date: normalizeDate(r[dCol]),
+            boundary: String(r[bCol]).trim(),
+            amount: Number(String(r[aCol]).replace(/[^0-9.\-]/g, '')) || 0
+          }));
+      } else if (mode === 'balance') {
+        const bCol = document.getElementById('colBoundary').value;
+        const balCol = document.getElementById('colBalance').value;
+        payloadRows = rows
+          .filter(r => r[bCol])
+          .map(r => ({
+            boundary: String(r[bCol]).trim(),
+            balance: Number(String(r[balCol]).replace(/[^0-9.\-]/g, '')) || 0
+          }));
+      } else {
+        const bCol = document.getElementById('colBoundary').value;
+        const tCol = document.getElementById('colTotal').value;
+        const balCol = document.getElementById('colBalance').value;
+        payloadRows = rows
+          .filter(r => r[bCol])
+          .map(r => ({
+            boundary: String(r[bCol]).trim(),
+            total: Number(String(r[tCol]).replace(/[^0-9.\-]/g, '')) || 0,
+            balance: Number(String(r[balCol]).replace(/[^0-9.\-]/g, '')) || 0
+          }));
+      }
+
+      btn.disabled = true;
+      statusEl.style.color = '#1d4ed8';
+      statusEl.textContent = `Uploading ${payloadRows.length} rows to Google Sheets (replacing previous file)...`;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ type: mode, pin: pin, rows: payloadRows })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          statusEl.style.color = '#166534';
+          statusEl.textContent = `Success! Replaced previous data (${payloadRows.length} rows). Refreshing...`;
+          await fetchLiveData();
+          setTimeout(() => closeModal(), 600);
+        } else {
+          statusEl.style.color = '#991b1b';
+          statusEl.textContent = 'Error: ' + (json.message || 'Upload failed');
+        }
+      } catch (err) {
+        statusEl.style.color = '#991b1b';
+        statusEl.textContent = 'Network error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function downloadTemplate(type) {
+      let csv = '';
+      if (type === 'collections') {
+        csv = 'Payment Date,Sachivalayam,Amount Paid\n' + getTodayISO() + ',SIVANAGAR,4500\n' + getTodayISO() + ',SANJAYNAGAR,12500\n';
+      } else if (type === 'balance') {
+        csv = 'Sachivalayam,Balance\nSIVANAGAR,600\nSANJAYNAGAR,340\n';
+      } else {
+        csv = 'Sachivalayam,Total,Balance\nSIVANAGAR,1076,607\nSANJAYNAGAR,715,345\n';
+      }
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = type + '_template.csv';
+      a.click();
+    }
+
+    // Boot
+    renderTable();
+    fetchLiveData();
+  </script>
+</body>
+</html>
