@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" id="viewportMeta" content="width=device-width, initial-scale=1.0" />
   <title>Dharmavaram Municipality - Tax Collections Portal</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
@@ -27,6 +27,19 @@
       background: var(--bg);
       color: var(--text);
       padding: 16px;
+    }
+
+    /* Desktop Mode Force Layout */
+    body.desktop-mode {
+      min-width: 1080px;
+      overflow-x: auto;
+    }
+    body.desktop-mode .container {
+      max-width: 1080px;
+      width: 1080px;
+    }
+    body.desktop-mode table {
+      font-size: 13px;
     }
 
     .container { max-width: 1120px; margin: 0 auto; }
@@ -106,9 +119,34 @@
     .btn-green:hover { background: #166534; }
     .btn-blue { background: #1d4ed8; color: #fff; border-color: #1e40af; }
     .btn-blue:hover { background: #1e40af; }
-    .btn-whatsapp { background: #128c7e; color: #fff; border-color: #075e54; }
-    .btn-whatsapp:hover { background: #075e54; }
+    .btn-dark { background: #1f2937; color: #fff; border-color: #111827; }
+    .btn-dark:hover { background: #111827; }
     .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    /* Highlighted, Larger Share Image Button */
+    .btn-share-highlight {
+      background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+      color: #ffffff;
+      border: 2px solid #075e54;
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(18, 140, 126, 0.38);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-share-highlight:hover {
+      background: linear-gradient(135deg, #22c55e 0%, #075e54 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(18, 140, 126, 0.45);
+    }
+    .btn-share-highlight:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
 
     .sync-badge {
       display: inline-flex;
@@ -277,6 +315,10 @@
       font-size: 12px; color: #991b1b; background: #fef2f2;
       border: 1px solid #fecaca; padding: 8px 10px; border-radius: 6px;
     }
+    .info-note {
+      font-size: 12px; color: #166534; background: #f0fdf4;
+      border: 1px solid #bbf7d0; padding: 8px 10px; border-radius: 6px;
+    }
     .modal-footer {
       padding: 12px 16px; background: #f9fafb; border-top: 1px solid #e5e7eb;
       display: flex; justify-content: flex-end; gap: 8px;
@@ -284,7 +326,7 @@
 
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
-      body { background: #fff; padding: 0; }
+      body { background: #fff; padding: 0; min-width: auto !important; }
       .toolbar, .module-tabs, .exit-commissioner, .modal-backdrop { display: none !important; }
       .report-card { border: 1.5px solid #000; box-shadow: none; }
       table { font-size: 10.5px; }
@@ -315,11 +357,23 @@
           <button class="btn btn-green" onclick="triggerFile('master')">Update Weekly Master (CSV)</button>
         </div>
         <div class="btn-group">
+          <button class="btn-share-highlight" id="shareImgBtn" onclick="shareAsImage()">📲 Share Image</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="btn-group">
           <span id="syncBadge" class="sync-badge">Checking live data...</span>
           <button class="btn btn-sm" onclick="fetchLiveData()">↻ Refresh</button>
-          <button class="btn btn-sm btn-whatsapp" id="shareImgBtn" onclick="shareAsImage()">📲 Share Image</button>
+          <button class="btn btn-sm btn-dark" id="desktopModeBtn" onclick="toggleDesktopMode()">🖥️ Desktop Mode: OFF</button>
           <button class="btn btn-sm" onclick="toggleCommissioner(true)">Commissioner View</button>
           <button class="btn btn-sm btn-primary" onclick="window.print()">PDF / Print</button>
+        </div>
+        <div style="font-size:12px; color:#6b7280;">
+          Templates:
+          <button class="btn btn-sm" onclick="downloadTemplate('collections')">Collection</button>
+          <button class="btn btn-sm" onclick="downloadTemplate('balance')">Balance</button>
+          <button class="btn btn-sm" onclick="downloadTemplate('master')">Master</button>
         </div>
       </div>
 
@@ -332,12 +386,6 @@
         <button class="btn btn-sm" onclick="setPreset('week')">Last 7 Days</button>
         <button class="btn btn-sm" onclick="setPreset('month')">This Month</button>
         <button class="btn btn-sm" onclick="setPreset('all')">Full Year (All)</button>
-        <span style="margin-left:auto; font-size:12px; color:#6b7280;">
-          Templates:
-          <button class="btn btn-sm" onclick="downloadTemplate('collections')">Collection</button>
-          <button class="btn btn-sm" onclick="downloadTemplate('balance')">Balance</button>
-          <button class="btn btn-sm" onclick="downloadTemplate('master')">Master</button>
-        </span>
       </div>
     </div>
 
@@ -434,6 +482,7 @@
     let sortState = { key: 'receipts', dir: 'desc' };
     let dateFilter = { from: '', to: '', label: 'Today' };
     let pendingUpload = { mode: null, headers: [], rows: [] };
+    let desktopMode = false;
 
     const norm = s => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
     const fmtNum = n => Number(n || 0).toLocaleString('en-IN');
@@ -461,6 +510,20 @@
         return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
       }
       return s;
+    }
+
+    function toggleDesktopMode() {
+      desktopMode = !desktopMode;
+      document.body.classList.toggle('desktop-mode', desktopMode);
+      const vp = document.getElementById('viewportMeta');
+      const btn = document.getElementById('desktopModeBtn');
+      if (desktopMode) {
+        vp.setAttribute('content', 'width=1120, initial-scale=0.35, maximum-scale=3.0, user-scalable=yes');
+        btn.textContent = '📱 Mobile Mode';
+      } else {
+        vp.setAttribute('content', 'width=device-width, initial-scale=1.0');
+        btn.textContent = '🖥️ Desktop Mode: OFF';
+      }
     }
 
     function setBadge(text, cls) {
@@ -669,14 +732,14 @@
       const card = document.getElementById('reportCard');
       const origText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Generating...';
+      btn.textContent = 'Generating Image...';
 
       try {
         const canvas = await html2canvas(card, {
           scale: 2,
           backgroundColor: '#ffffff',
           useCORS: true,
-          windowWidth: Math.max(card.scrollWidth, 920)
+          windowWidth: Math.max(card.scrollWidth, 960)
         });
         const modName = currentModule === 'water' ? 'Water_Charges' : 'Property_Tax';
         const fileName = `DMM_${modName}_${getTodayISO()}.png`;
@@ -775,18 +838,19 @@
       if (mode === 'collections') {
         document.getElementById('modalTitle').textContent = 'Upload Collection Report (CSV)';
         box.innerHTML =
-          buildSelect('colBoundary', 'Sachivalayam / Boundary Name Column *', headers, ['sachivalayam', 'boundary', 'ward', 'secretariat']) +
+          buildSelect('colBoundary', 'Secretariat / Sachivalayam / Boundary Column *', headers, ['secretariat', 'sachivalayam', 'boundary', 'ward']) +
           buildSelect('colDate', 'Payment / Receipt Date Column *', headers, ['date', 'receipt date', 'payment']) +
           buildSelect('colAmount', 'Amount Paid Column *', headers, ['amount', 'total', 'paid', 'collection']);
       } else if (mode === 'balance') {
-        document.getElementById('modalTitle').textContent = 'Upload Balance (CSV)';
+        const itemLabel = currentModule === 'water' ? 'Balance Connection' : 'Balance Assessment';
+        document.getElementById('modalTitle').textContent = `Upload ${itemLabel}s (CSV)`;
         box.innerHTML =
-          buildSelect('colBoundary', 'Sachivalayam / Boundary Name Column *', headers, ['sachivalayam', 'boundary', 'ward']) +
-          buildSelect('colBalance', 'Balance Column *', headers, ['balance', 'pending', 'unpaid']);
+          buildSelect('colBoundary', 'Secretariat Ward / Boundary Name Column *', headers, ['secretariat', 'sachivalayam', 'boundary', 'ward']) +
+          `<div class="info-note">ℹ️ Each row in your CSV will be counted as <strong>1 ${itemLabel}</strong> for that Secretariat. Works identically for both Property Tax and Water Charges!</div>`;
       } else {
         document.getElementById('modalTitle').textContent = 'Update Weekly Master (CSV)';
         box.innerHTML =
-          buildSelect('colBoundary', 'Sachivalayam / Boundary Name Column *', headers, ['sachivalayam', 'boundary', 'ward']) +
+          buildSelect('colBoundary', 'Secretariat / Sachivalayam / Boundary Column *', headers, ['secretariat', 'sachivalayam', 'boundary', 'ward']) +
           buildSelect('colTotal', 'Total Assessment / Connection Count Column *', headers, ['total', 'assessment', 'connection', 'count']);
       }
       document.getElementById('uploadModal').classList.add('open');
@@ -819,11 +883,18 @@
           amount: Number(String(r[aCol]).replace(/[^0-9.\-]/g, '')) || 0
         }));
       } else if (mode === 'balance') {
+        // Auto-count rows per Secretariat for both Property Tax and Water Charges
         const bCol = document.getElementById('colBoundary').value;
-        const balCol = document.getElementById('colBalance').value;
-        payloadRows = rows.filter(r => r[bCol]).map(r => ({
-          boundary: String(r[bCol]).trim(),
-          balance: Number(String(r[balCol]).replace(/[^0-9.\-]/g, '')) || 0
+        const counts = {};
+        rows.forEach(r => {
+          const rawName = String(r[bCol] || '').trim();
+          if (!rawName) return;
+          const key = rawName.toUpperCase().replace(/\s+/g, ' ');
+          counts[key] = (counts[key] || 0) + 1;
+        });
+        payloadRows = Object.keys(counts).map(k => ({
+          boundary: k,
+          balance: counts[k]
         }));
       } else {
         const bCol = document.getElementById('colBoundary').value;
@@ -867,9 +938,10 @@
       if (type === 'collections') {
         csv = 'Payment Date,Sachivalayam,Amount Paid\n' + getTodayISO() + ',SIVANAGAR,4500\n' + getTodayISO() + ',SANJAYNAGAR,12500\n';
       } else if (type === 'balance') {
-        csv = 'Sachivalayam,Balance\nSIVANAGAR,600\nSANJAYNAGAR,340\n';
+        csv = 'Secretariat Ward\nSIVANAGAR\nSIVANAGAR\nSANJAYNAGAR\n';
       } else {
-        csv = 'Boundary Name,Assessment Count\nSIVANAGAR,1076\nSANJAYNAGAR,715\n';
+        const countLabel = currentModule === 'water' ? 'Connection Count' : 'Assessment Count';
+        csv = `Boundary Name,${countLabel}\nSIVANAGAR,1076\nSANJAYNAGAR,715\n`;
       }
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
