@@ -495,14 +495,32 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function normalizeDate(raw) {
+        function normalizeDate(raw) {
       if (!raw) return '';
-      const s = String(raw).trim().split(' ')[0];
+      let s = String(raw).trim();
+      // Remove time part (handles both " " and "T")
+      if (s.includes('T')) s = s.split('T')[0];
+      else s = s.split(' ')[0];
+
+      // Already YYYY-MM-DD
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+
+      // DD/MM/YYYY or DD-MM-YYYY (or 2-digit year DD/MM/YY)
+      const m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+      if (m) {
+        let yr = m[3];
+        if (yr.length === 2) yr = '20' + yr;
+        return `${yr}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      }
+
+      // Fallback for text dates like "24-Dec-2026" or "Dec 24, 2026"
+      const parsed = new Date(String(raw).trim());
+      if (!isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+      }
       return s;
     }
+
 
     function setBadge(text, cls) {
       const el = document.getElementById('syncBadge');
