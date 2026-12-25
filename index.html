@@ -281,7 +281,7 @@
         </table>
       </div>
 
-      <!-- ULB Racers: 3 Above & 3 Below Dharmavaram -->
+      <!-- ULB Racers: 3 Above & 3 Below Dharmavaram (Property Tax Only) -->
       <div class="racers-box" id="racersBox" style="display:none;">
         <div class="racers-title">
           <span>🏁 LIVE ULB RANKING RACERS (3 ABOVE & 3 BELOW DHARMAVARAM)</span>
@@ -434,6 +434,7 @@
     }
 
     function toggleRacersBox() {
+      if (currentModule !== 'property') return;
       const box = document.getElementById('racersBox');
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
@@ -468,7 +469,7 @@
                   <td style="text-align:center;">${gapText}</td>
                 </tr>`;
             }).join('');
-            box.style.display = 'block';
+            box.style.display = (currentModule === 'property') ? 'block' : 'none';
           }
         } else {
           badge.textContent = '🏆 State Rank: Unavailable';
@@ -495,6 +496,10 @@
       document.getElementById('masterDcbBtns').style.display = isDcb ? 'flex' : 'none';
       document.getElementById('masterWcDcbBtns').style.display = isWcDcb ? 'flex' : 'none';
       document.getElementById('dateFilterBar').style.display = isAnyDcb ? 'none' : 'flex';
+
+      // Show State Rank badge & Racers table ONLY on Property Tax tab
+      document.getElementById('ulbRankBadge').style.display = (mod === 'property') ? 'inline-block' : 'none';
+      document.getElementById('racersBox').style.display = (mod === 'property' && document.getElementById('racersBody').innerHTML.trim() !== '') ? 'block' : 'none';
 
       const titles = {
         property: ['PROPERTY TAX COLLECTIONS', 'Property Tax'],
