@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" id="viewportMeta" content="width=device-width, initial-scale=1.0" />
-  <title>Dharmavaram Municipality - Tax Collections Portal</title>
+  <title>Dharmavaram Municipality - Tax & DCB Portal</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -14,6 +14,9 @@
       --water-dark: #003b5c;
       --water-mid: #005b8f;
       --water-light: #0077b6;
+      --dcb-dark: #14532d;
+      --dcb-mid: #166534;
+      --dcb-light: #15803d;
       --bg: #f3f4f6;
       --card: #ffffff;
       --border: #d1d5db;
@@ -30,20 +33,11 @@
       padding: 16px;
     }
 
-    /* Desktop Mode Force Layout */
-    body.desktop-mode {
-      min-width: 1080px;
-      overflow-x: auto;
-    }
-    body.desktop-mode .container {
-      max-width: 1080px;
-      width: 1080px;
-    }
-    body.desktop-mode table {
-      font-size: 13px;
-    }
+    body.desktop-mode { min-width: 1180px; overflow-x: auto; }
+    body.desktop-mode .container { max-width: 1180px; width: 1180px; }
+    body.desktop-mode table { font-size: 13px; }
 
-    .container { max-width: 1120px; margin: 0 auto; }
+    .container { max-width: 1200px; margin: 0 auto; }
 
     /* Module Switcher */
     .module-tabs {
@@ -54,8 +48,8 @@
     }
     .tab-btn {
       flex: 1;
-      min-width: 160px;
-      padding: 11px 16px;
+      min-width: 150px;
+      padding: 11px 14px;
       border-radius: 8px;
       border: 2px solid #d1d5db;
       background: #fff;
@@ -76,6 +70,11 @@
       background: linear-gradient(180deg, var(--water-light), var(--water-dark));
       color: #fff;
       border-color: var(--water-dark);
+    }
+    .tab-btn.active-dcb {
+      background: linear-gradient(180deg, var(--dcb-light), var(--dcb-dark));
+      color: #fff;
+      border-color: var(--dcb-dark);
     }
 
     /* Toolbar */
@@ -122,7 +121,7 @@
     .btn-blue:hover { background: #1e40af; }
     .btn-sm { padding: 4px 9px; font-size: 12px; }
 
-    /* Master Mode Panel (Hidden by default) */
+    /* Master Mode Panel */
     .master-panel {
       display: none;
       background: #f9fafb;
@@ -136,7 +135,7 @@
     }
     .master-panel.open { display: flex; }
 
-    /* Large Action Buttons (Share Image & Desktop Mode matched in size) */
+    /* Matched Large Action Buttons */
     .btn-action-lg {
       padding: 10px 20px;
       font-size: 15px;
@@ -160,14 +159,7 @@
     .btn-share-highlight:hover {
       background: linear-gradient(135deg, #22c55e 0%, #075e54 100%);
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(18, 140, 126, 0.45);
     }
-    .btn-share-highlight:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      transform: none;
-    }
-
     .btn-desktop-lg {
       background: linear-gradient(135deg, #374151 0%, #111827 100%);
       color: #ffffff;
@@ -222,7 +214,7 @@
       font-size: 13px;
     }
 
-    /* Printable Report Card */
+    /* Report Card */
     .report-card {
       background: #fff;
       border: 2px solid #111;
@@ -255,6 +247,9 @@
     body.water-theme .report-banner {
       background: linear-gradient(180deg, var(--water-light) 0%, var(--water-mid) 45%, var(--water-dark) 100%);
     }
+    body.dcb-theme .report-banner {
+      background: linear-gradient(180deg, var(--dcb-light) 0%, var(--dcb-mid) 45%, var(--dcb-dark) 100%);
+    }
     .report-banner .brand-left {
       position: absolute;
       left: 14px;
@@ -273,50 +268,50 @@
 
     .table-wrap { overflow-x: auto; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 
     thead th {
       background: var(--maroon-mid);
       color: #fff;
       border: 1px solid #5c0000;
-      padding: 7px 8px;
+      padding: 7px 6px;
       font-weight: 700;
       text-align: center;
       white-space: nowrap;
       user-select: none;
     }
     body.water-theme thead th { background: var(--water-mid); border-color: #003554; }
+    body.dcb-theme thead th { background: var(--dcb-mid); border-color: #052e16; }
+
     thead tr.group-row th { background: var(--maroon-dark); font-size: 13px; letter-spacing: 0.3px; }
     body.water-theme thead tr.group-row th { background: var(--water-dark); }
+    body.dcb-theme thead tr.group-row th { background: var(--dcb-dark); }
+
     thead th.sortable { cursor: pointer; }
     thead th.sortable:hover { filter: brightness(0.9); }
-    .sort-arrow { font-size: 10px; margin-left: 4px; opacity: 0.85; }
+    .sort-arrow { font-size: 10px; margin-left: 3px; opacity: 0.85; }
 
-    tbody td { border: 1px solid #333; padding: 5px 8px; font-weight: 600; color: #111; }
-    tbody td.col-sno { text-align: center; width: 48px; background: #fff; }
-    tbody td.col-name {
-      text-align: left;
-      font-weight: 700;
-      background: #fff;
-      cursor: pointer;
-    }
-    tbody td.col-name:hover {
-      background: #eff6ff;
-      text-decoration: underline;
-    }
-    tbody td.col-num { text-align: right; font-variant-numeric: tabular-nums; }
-    tbody td.col-center { text-align: center; font-variant-numeric: tabular-nums; }
+    tbody td { border: 1px solid #333; padding: 5px 6px; font-weight: 600; color: #111; }
+    tbody td.col-sno { text-align: center; width: 42px; background: #fff; }
+    tbody td.col-name { text-align: left; font-weight: 700; background: #fff; }
+    tbody td.col-name.clickable { cursor: pointer; }
+    tbody td.col-name.clickable:hover { background: #eff6ff; text-decoration: underline; }
+    tbody td.col-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tbody td.col-center { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     tfoot td {
       background: var(--maroon-dark);
       color: #fff;
       border: 1px solid #2b0000;
-      padding: 8px 8px;
+      padding: 8px 6px;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     body.water-theme tfoot td { background: var(--water-dark); border-color: #00263b; }
+    body.dcb-theme tfoot td { background: var(--dcb-dark); border-color: #052e16; }
+
     tfoot td.col-label { text-align: left; }
     tfoot td.col-num { text-align: right; }
     tfoot td.col-center { text-align: center; }
@@ -342,9 +337,7 @@
       overflow: hidden;
       box-shadow: 0 20px 45px rgba(0,0,0,0.25);
     }
-    .modal.modal-wide {
-      max-width: 780px;
-    }
+    .modal.modal-wide { max-width: 780px; }
     .modal-header {
       background: var(--maroon-dark);
       color: #fff;
@@ -354,6 +347,7 @@
       align-items: center;
     }
     body.water-theme .modal-header { background: var(--water-dark); }
+    body.dcb-theme .modal-header { background: var(--dcb-dark); }
     .modal-header h2 { font-size: 16px; }
     .modal-close { background: transparent; border: none; color: #fff; font-size: 20px; cursor: pointer; }
     .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -361,18 +355,9 @@
     .form-group select, .form-group input {
       width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px;
     }
-    .graph-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-    }
+    .graph-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
     .graph-controls .form-group { flex: 1; min-width: 140px; }
-    .chart-wrap {
-      position: relative;
-      height: 320px;
-      width: 100%;
-    }
+    .chart-wrap { position: relative; height: 320px; width: 100%; }
     .modal-note {
       font-size: 12px; color: #991b1b; background: #fef2f2;
       border: 1px solid #fecaca; padding: 8px 10px; border-radius: 6px;
@@ -387,13 +372,13 @@
     }
 
     @media print {
-      @page { size: A4 portrait; margin: 8mm; }
+      @page { size: A4 landscape; margin: 6mm; }
       body { background: #fff; padding: 0; min-width: auto !important; }
       .toolbar, .module-tabs, .modal-backdrop { display: none !important; }
       .report-card { border: 1.5px solid #000; box-shadow: none; }
-      table { font-size: 10.5px; }
-      tbody td, thead th { padding: 3px 5px; }
-      tfoot td { padding: 5px 5px; font-size: 11px; }
+      table { font-size: 10px; }
+      tbody td, thead th { padding: 3px 4px; }
+      tfoot td { padding: 4px 4px; font-size: 10.5px; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
@@ -404,6 +389,7 @@
     <div class="module-tabs">
       <button class="tab-btn active-pt" id="tabProperty" onclick="switchModule('property')">🏛️ Property Tax</button>
       <button class="tab-btn" id="tabWater" onclick="switchModule('water')">💧 Water Charges</button>
+      <button class="tab-btn" id="tabDcb" onclick="switchModule('dcb')">📑 PT DCB Report</button>
     </div>
 
     <!-- Admin & Action Toolbar -->
@@ -423,12 +409,15 @@
 
       <!-- Hidden Upload Controls inside Master Mode -->
       <div class="master-panel" id="masterPanel">
-        <div class="btn-group">
+        <div class="btn-group" id="masterRegularBtns">
           <button class="btn btn-primary" onclick="triggerFile('collections')">Upload Collection Report (CSV)</button>
           <button class="btn btn-blue" onclick="triggerFile('balance')">Upload Balance CSV</button>
           <button class="btn btn-green" onclick="triggerFile('master')">Update Weekly Master (CSV)</button>
         </div>
-        <div style="font-size:12px; color:#6b7280;">
+        <div class="btn-group" id="masterDcbBtns" style="display:none;">
+          <button class="btn btn-green" onclick="triggerFile('dcb')">Upload PT DCB Report (CSV)</button>
+        </div>
+        <div style="font-size:12px; color:#6b7280;" id="templateLinks">
           Templates:
           <button class="btn btn-sm" onclick="downloadTemplate('collections')">Collection</button>
           <button class="btn btn-sm" onclick="downloadTemplate('balance')">Balance</button>
@@ -436,7 +425,8 @@
         </div>
       </div>
 
-      <div class="filter-bar">
+      <!-- Date Range Bar (Shown for PT & WC, hidden for DCB) -->
+      <div class="filter-bar" id="dateFilterBar">
         <strong>Date Range:</strong>
         <input type="date" id="fromDate" onchange="applyCustomDateRange()" />
         <span>to</span>
@@ -464,33 +454,10 @@
       </div>
 
       <div class="table-wrap">
-        <table>
-          <thead>
-            <tr class="group-row">
-              <th rowspan="2" class="sortable" onclick="sortBy('sno')">S. No <span class="sort-arrow" id="arr-sno">▲</span></th>
-              <th rowspan="2" class="sortable" onclick="sortBy('boundary')" style="text-align:left;">Boundary Name <span class="sort-arrow" id="arr-boundary">▲</span></th>
-              <th colspan="3" id="groupMainLabel">Assessments</th>
-              <th colspan="2" id="periodHeader">Today</th>
-            </tr>
-            <tr>
-              <th class="sortable" onclick="sortBy('total')">Total <span class="sort-arrow" id="arr-total">▲</span></th>
-              <th class="sortable" onclick="sortBy('collected')">Collected <span class="sort-arrow" id="arr-collected">▲</span></th>
-              <th class="sortable" onclick="sortBy('balance')">Balance <span class="sort-arrow" id="arr-balance">▲</span></th>
-              <th class="sortable" onclick="sortBy('receipts')">Receipts <span class="sort-arrow" id="arr-receipts">▼</span></th>
-              <th class="sortable" onclick="sortBy('amount')">Amount <span class="sort-arrow" id="arr-amount">▲</span></th>
-            </tr>
-          </thead>
+        <table id="dataTable">
+          <thead id="tableHead"></thead>
           <tbody id="reportBody"></tbody>
-          <tfoot>
-            <tr>
-              <td colspan="2" class="col-label">Total</td>
-              <td class="col-center" id="totTotal">0</td>
-              <td class="col-center" id="totCollected">0</td>
-              <td class="col-center" id="totBalance">0</td>
-              <td class="col-center" id="totReceipts">0</td>
-              <td class="col-num" id="totAmount">₹ 0</td>
-            </tr>
-          </tfoot>
+          <tfoot id="tableFoot"></tfoot>
         </table>
       </div>
     </div>
@@ -568,11 +535,13 @@
       'PRTSTREET','GEETHANAGAR','BOYASTREET','DURGANAGAR-01'
     ];
 
-    let currentModule = 'property';
+    let currentModule = 'property'; // 'property' | 'water' | 'dcb'
     let masterRows = REFERENCE_BOUNDARIES.map(b => ({ boundary: b, total: 0, balance: 0 }));
     let collections = [];
+    let dcbRows = [];
     let lastUpdatedLabel = 'No data uploaded yet';
     let sortState = { key: 'receipts', dir: 'desc' };
+    let dcbSortState = { key: 'pct', dir: 'desc' };
     let dateFilter = { from: '', to: '', label: 'Today' };
     let pendingUpload = { mode: null, headers: [], rows: [] };
     let desktopMode = false;
@@ -581,7 +550,8 @@
 
     const norm = s => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
     const fmtNum = n => Number(n || 0).toLocaleString('en-IN');
-    const fmtCur = n => '₹ ' + Number(n || 0).toLocaleString('en-IN');
+    const fmtCur = n => '₹ ' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+    const fmtPct = n => Number(n || 0).toFixed(2) + '%';
 
     function getTodayISO() {
       const d = new Date();
@@ -613,7 +583,7 @@
       const vp = document.getElementById('viewportMeta');
       const btn = document.getElementById('desktopModeBtn');
       if (desktopMode) {
-        vp.setAttribute('content', 'width=1120, initial-scale=0.35, maximum-scale=3.0, user-scalable=yes');
+        vp.setAttribute('content', 'width=1200, initial-scale=0.33, maximum-scale=3.0, user-scalable=yes');
         btn.textContent = '📱 Mobile Mode';
       } else {
         vp.setAttribute('content', 'width=device-width, initial-scale=1.0');
@@ -638,15 +608,28 @@
     function switchModule(mod) {
       currentModule = mod;
       const isWater = mod === 'water';
-      document.body.classList.toggle('water-theme', isWater);
-      document.getElementById('tabProperty').className = 'tab-btn' + (!isWater ? ' active-pt' : '');
-      document.getElementById('tabWater').className = 'tab-btn' + (isWater ? ' active-wc' : '');
-      document.getElementById('reportHeading').textContent = isWater ? 'WATER CHARGES COLLECTIONS' : 'PROPERTY TAX COLLECTIONS';
-      document.getElementById('groupMainLabel').textContent = isWater ? 'Connections' : 'Assessments';
-      document.getElementById('modalModuleLabel').textContent = isWater ? 'Water Charges' : 'Property Tax';
+      const isDcb = mod === 'dcb';
 
-      masterRows = REFERENCE_BOUNDARIES.map(b => ({ boundary: b, total: 0, balance: 0 }));
-      collections = [];
+      document.body.classList.toggle('water-theme', isWater);
+      document.body.classList.toggle('dcb-theme', isDcb);
+
+      document.getElementById('tabProperty').className = 'tab-btn' + (mod === 'property' ? ' active-pt' : '');
+      document.getElementById('tabWater').className = 'tab-btn' + (isWater ? ' active-wc' : '');
+      document.getElementById('tabDcb').className = 'tab-btn' + (isDcb ? ' active-dcb' : '');
+
+      document.getElementById('masterRegularBtns').style.display = isDcb ? 'none' : 'flex';
+      document.getElementById('templateLinks').style.display = isDcb ? 'none' : 'block';
+      document.getElementById('masterDcbBtns').style.display = isDcb ? 'flex' : 'none';
+      document.getElementById('dateFilterBar').style.display = isDcb ? 'none' : 'flex';
+
+      if (isDcb) {
+        document.getElementById('reportHeading').textContent = 'PROPERTY TAX DCB REPORT';
+        document.getElementById('modalModuleLabel').textContent = 'PT DCB Report';
+      } else {
+        document.getElementById('reportHeading').textContent = isWater ? 'WATER CHARGES COLLECTIONS' : 'PROPERTY TAX COLLECTIONS';
+        document.getElementById('modalModuleLabel').textContent = isWater ? 'Water Charges' : 'Property Tax';
+      }
+
       renderTable();
       fetchLiveData();
     }
@@ -658,24 +641,30 @@
         const res = await fetch(`${API_URL}?module=${mod}`, { method: 'GET', cache: 'no-store' });
         const json = await res.json();
         if (json.status === 'ok' && mod === currentModule) {
-          if (Array.isArray(json.master) && json.master.length > 0) {
-            masterRows = json.master.map(m => ({
-              boundary: String(m.boundary).trim(),
-              total: Number(m.total) || 0,
-              balance: Number(m.balance) || 0
-            }));
+          if (mod === 'dcb') {
+            dcbRows = Array.isArray(json.dcb) ? json.dcb : [];
+            lastUpdatedLabel = json.lastUpdated || 'No DCB data uploaded yet';
+            setBadge('Live • PT DCB Synced', 'live');
           } else {
-            masterRows = REFERENCE_BOUNDARIES.map(b => ({ boundary: b, total: 0, balance: 0 }));
+            if (Array.isArray(json.master) && json.master.length > 0) {
+              masterRows = json.master.map(m => ({
+                boundary: String(m.boundary).trim(),
+                total: Number(m.total) || 0,
+                balance: Number(m.balance) || 0
+              }));
+            } else {
+              masterRows = REFERENCE_BOUNDARIES.map(b => ({ boundary: b, total: 0, balance: 0 }));
+            }
+            collections = Array.isArray(json.collections)
+              ? json.collections.map(c => ({
+                  date: normalizeDate(c.date),
+                  boundary: String(c.boundary).trim(),
+                  amount: Number(c.amount) || 0
+                }))
+              : [];
+            lastUpdatedLabel = json.lastUpdated || 'No data uploaded yet';
+            setBadge(`Live • ${mod === 'water' ? 'Water' : 'Property'} Synced`, 'live');
           }
-          collections = Array.isArray(json.collections)
-            ? json.collections.map(c => ({
-                date: normalizeDate(c.date),
-                boundary: String(c.boundary).trim(),
-                amount: Number(c.amount) || 0
-              }))
-            : [];
-          lastUpdatedLabel = json.lastUpdated || 'No data uploaded yet';
-          setBadge(`Live • ${mod === 'water' ? 'Water' : 'Property'} Synced`, 'live');
           renderTable();
           return;
         }
@@ -706,7 +695,32 @@
       return `rgb(${r},${g},${b})`;
     }
 
-    function buildDisplayRows() {
+    function renderTable() {
+      if (currentModule === 'dcb') {
+        renderDcbTable();
+      } else {
+        renderRegularTable();
+      }
+    }
+
+    function renderRegularTable() {
+      const groupMain = currentModule === 'water' ? 'Connections' : 'Assessments';
+      document.getElementById('tableHead').innerHTML = `
+        <tr class="group-row">
+          <th rowspan="2" class="sortable" onclick="sortBy('sno')">S. No <span class="sort-arrow">${sortState.key==='sno'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
+          <th rowspan="2" class="sortable" onclick="sortBy('boundary')" style="text-align:left;">Boundary Name <span class="sort-arrow">${sortState.key==='boundary'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
+          <th colspan="3">${groupMain}</th>
+          <th colspan="2">${dateFilter.label}</th>
+        </tr>
+        <tr>
+          <th class="sortable" onclick="sortBy('total')">Total <span class="sort-arrow">${sortState.key==='total'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
+          <th class="sortable" onclick="sortBy('collected')">Collected <span class="sort-arrow">${sortState.key==='collected'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
+          <th class="sortable" onclick="sortBy('balance')">Balance <span class="sort-arrow">${sortState.key==='balance'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
+          <th class="sortable" onclick="sortBy('receipts')">Receipts <span class="sort-arrow">${sortState.key==='receipts'?(sortState.dir==='asc'?'▲':'▼'):'▼'}</span></th>
+          <th class="sortable" onclick="sortBy('amount')">Amount <span class="sort-arrow">${sortState.key==='amount'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
+        </tr>
+      `;
+
       const agg = {};
       collections.forEach(c => {
         if (dateFilter.from && c.date < dateFilter.from) return;
@@ -717,7 +731,7 @@
         agg[k].amount += Number(c.amount) || 0;
       });
 
-      return masterRows.map(m => {
+      const data = masterRows.map(m => {
         const a = agg[norm(m.boundary)] || { receipts: 0, amount: 0 };
         const collected = Math.max(0, (Number(m.total) || 0) - (Number(m.balance) || 0));
         return {
@@ -729,17 +743,12 @@
           amount: Math.round(a.amount)
         };
       });
-    }
 
-    function renderTable() {
-      const data = buildDisplayRows();
-      const { key, dir } = sortState;
-      const mult = dir === 'asc' ? 1 : -1;
-
+      const mult = sortState.dir === 'asc' ? 1 : -1;
       data.sort((a, b) => {
-        if (key === 'boundary') return a.boundary.localeCompare(b.boundary) * mult;
-        if (key === 'sno') return 0;
-        return ((a[key] || 0) - (b[key] || 0)) * mult;
+        if (sortState.key === 'boundary') return a.boundary.localeCompare(b.boundary) * mult;
+        if (sortState.key === 'sno') return 0;
+        return ((a[sortState.key] || 0) - (b[sortState.key] || 0)) * mult;
       });
 
       const balances = data.map(d => d.balance);
@@ -752,16 +761,13 @@
       let tTotal = 0, tColl = 0, tBal = 0, tRec = 0, tAmt = 0;
 
       document.getElementById('reportBody').innerHTML = data.map((row, i) => {
-        tTotal += row.total;
-        tColl += row.collected;
-        tBal += row.balance;
-        tRec += row.receipts;
-        tAmt += row.amount;
+        tTotal += row.total; tColl += row.collected; tBal += row.balance;
+        tRec += row.receipts; tAmt += row.amount;
         const safeB = row.boundary.replace(/'/g, "\\'");
         return `
           <tr>
             <td class="col-sno">${i + 1}</td>
-            <td class="col-name" title="Click to view Day-Wise Receipts Graph" onclick="openGraphModal('${safeB}')">${row.boundary}</td>
+            <td class="col-name clickable" title="Click for Day-Wise Graph" onclick="openGraphModal('${safeB}')">${row.boundary}</td>
             <td class="col-center">${fmtNum(row.total)}</td>
             <td class="col-center">${fmtNum(row.collected)}</td>
             <td class="col-center" style="background:${getHeatColor(row.balance, bMin, bMax, true)}">${fmtNum(row.balance)}</td>
@@ -771,46 +777,142 @@
         `;
       }).join('');
 
-      document.getElementById('totTotal').textContent = fmtNum(tTotal);
-      document.getElementById('totCollected').textContent = fmtNum(tColl);
-      document.getElementById('totBalance').textContent = fmtNum(tBal);
-      document.getElementById('totReceipts').textContent = fmtNum(tRec);
-      document.getElementById('totAmount').textContent = fmtCur(tAmt);
+      document.getElementById('tableFoot').innerHTML = `
+        <tr>
+          <td colspan="2" class="col-label">Total</td>
+          <td class="col-center">${fmtNum(tTotal)}</td>
+          <td class="col-center">${fmtNum(tColl)}</td>
+          <td class="col-center">${fmtNum(tBal)}</td>
+          <td class="col-center">${fmtNum(tRec)}</td>
+          <td class="col-num">${fmtCur(tAmt)}</td>
+        </tr>
+      `;
 
       document.getElementById('lastUpdatedText').textContent = 'Last Updated: ' + lastUpdatedLabel;
-      document.getElementById('periodHeader').textContent = dateFilter.label;
       document.getElementById('rangeSummaryText').textContent = 'Period: ' + dateFilter.label;
+    }
 
-      document.querySelectorAll('.sort-arrow').forEach(el => el.textContent = '▲');
-      const activeArrow = document.getElementById('arr-' + key);
-      if (activeArrow) activeArrow.textContent = dir === 'asc' ? '▲' : '▼';
+    function renderDcbTable() {
+      const arrow = k => dcbSortState.key === k ? (dcbSortState.dir === 'asc' ? '▲' : '▼') : '▲';
+      document.getElementById('tableHead').innerHTML = `
+        <tr class="group-row">
+          <th rowspan="2">S. No</th>
+          <th rowspan="2" class="sortable" onclick="sortDcb('boundary')" style="text-align:left;">Boundary Name <span class="sort-arrow">${arrow('boundary')}</span></th>
+          <th rowspan="2" class="sortable" onclick="sortDcb('assessments')">Asmts <span class="sort-arrow">${arrow('assessments')}</span></th>
+          <th colspan="3">Demand</th>
+          <th colspan="3">Collection</th>
+          <th colspan="3">Balance</th>
+          <th rowspan="2" class="sortable" onclick="sortDcb('pct')">Collection % <span class="sort-arrow">${arrow('pct')}</span></th>
+        </tr>
+        <tr>
+          <th class="sortable" onclick="sortDcb('arrDemand')">Arrear <span class="sort-arrow">${arrow('arrDemand')}</span></th>
+          <th class="sortable" onclick="sortDcb('curDemand')">Current <span class="sort-arrow">${arrow('curDemand')}</span></th>
+          <th class="sortable" onclick="sortDcb('totDemand')">Total <span class="sort-arrow">${arrow('totDemand')}</span></th>
+          <th class="sortable" onclick="sortDcb('arrColl')">Arrear <span class="sort-arrow">${arrow('arrColl')}</span></th>
+          <th class="sortable" onclick="sortDcb('curColl')">Current <span class="sort-arrow">${arrow('curColl')}</span></th>
+          <th class="sortable" onclick="sortDcb('totColl')">Total <span class="sort-arrow">${arrow('totColl')}</span></th>
+          <th class="sortable" onclick="sortDcb('arrBal')">Arrear <span class="sort-arrow">${arrow('arrBal')}</span></th>
+          <th class="sortable" onclick="sortDcb('curBal')">Current <span class="sort-arrow">${arrow('curBal')}</span></th>
+          <th class="sortable" onclick="sortDcb('totBal')">Total <span class="sort-arrow">${arrow('totBal')}</span></th>
+        </tr>
+      `;
+
+      if (dcbRows.length === 0) {
+        document.getElementById('reportBody').innerHTML = `
+          <tr><td colspan="13" class="col-center" style="padding:20px; color:#6b7280;">
+            No PT DCB data uploaded yet. Enable <strong>Master Mode</strong> and click <strong>Upload PT DCB Report (CSV)</strong>.
+          </td></tr>
+        `;
+        document.getElementById('tableFoot').innerHTML = '';
+        document.getElementById('lastUpdatedText').textContent = 'Last Updated: ' + lastUpdatedLabel;
+        document.getElementById('rangeSummaryText').textContent = 'DCB Summary';
+        return;
+      }
+
+      const data = dcbRows.map(r => ({
+        ...r,
+        pct: r.totDemand > 0 ? (r.totColl / r.totDemand) * 100 : 0
+      }));
+
+      const mult = dcbSortState.dir === 'asc' ? 1 : -1;
+      data.sort((a, b) => {
+        if (dcbSortState.key === 'boundary') return a.boundary.localeCompare(b.boundary) * mult;
+        return ((a[dcbSortState.key] || 0) - (b[dcbSortState.key] || 0)) * mult;
+      });
+
+      const pcts = data.map(d => d.pct);
+      const pMin = Math.min(...pcts), pMax = Math.max(...pcts);
+
+      let tAsmt=0, tAD=0, tCD=0, tTD=0, tAC=0, tCC=0, tTC=0, tAB=0, tCB=0, tTB=0;
+
+      document.getElementById('reportBody').innerHTML = data.map((r, i) => {
+        tAsmt += r.assessments;
+        tAD += r.arrDemand; tCD += r.curDemand; tTD += r.totDemand;
+        tAC += r.arrColl;   tCC += r.curColl;   tTC += r.totColl;
+        tAB += r.arrBal;    tCB += r.curBal;    tTB += r.totBal;
+        return `
+          <tr>
+            <td class="col-sno">${i + 1}</td>
+            <td class="col-name">${r.boundary}</td>
+            <td class="col-center">${fmtNum(r.assessments)}</td>
+            <td class="col-num">${fmtNum(Math.round(r.arrDemand))}</td>
+            <td class="col-num">${fmtNum(Math.round(r.curDemand))}</td>
+            <td class="col-num" style="font-weight:800;">${fmtNum(Math.round(r.totDemand))}</td>
+            <td class="col-num">${fmtNum(Math.round(r.arrColl))}</td>
+            <td class="col-num">${fmtNum(Math.round(r.curColl))}</td>
+            <td class="col-num" style="font-weight:800;">${fmtNum(Math.round(r.totColl))}</td>
+            <td class="col-num">${fmtNum(Math.round(r.arrBal))}</td>
+            <td class="col-num">${fmtNum(Math.round(r.curBal))}</td>
+            <td class="col-num" style="font-weight:800;">${fmtNum(Math.round(r.totBal))}</td>
+            <td class="col-center" style="font-weight:800; background:${getHeatColor(r.pct, pMin, pMax, false)}">${fmtPct(r.pct)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const overallPct = tTD > 0 ? (tTC / tTD) * 100 : 0;
+      document.getElementById('tableFoot').innerHTML = `
+        <tr>
+          <td colspan="2" class="col-label">Total</td>
+          <td class="col-center">${fmtNum(tAsmt)}</td>
+          <td class="col-num">${fmtNum(Math.round(tAD))}</td>
+          <td class="col-num">${fmtNum(Math.round(tCD))}</td>
+          <td class="col-num">${fmtNum(Math.round(tTD))}</td>
+          <td class="col-num">${fmtNum(Math.round(tAC))}</td>
+          <td class="col-num">${fmtNum(Math.round(tCC))}</td>
+          <td class="col-num">${fmtNum(Math.round(tTC))}</td>
+          <td class="col-num">${fmtNum(Math.round(tAB))}</td>
+          <td class="col-num">${fmtNum(Math.round(tCB))}</td>
+          <td class="col-num">${fmtNum(Math.round(tTB))}</td>
+          <td class="col-center">${fmtPct(overallPct)}</td>
+        </tr>
+      `;
+
+      document.getElementById('lastUpdatedText').textContent = 'Last Updated: ' + lastUpdatedLabel;
+      document.getElementById('rangeSummaryText').textContent = `PT DCB (${data.length} Boundaries)`;
     }
 
     function sortBy(key) {
-      if (sortState.key === key) {
-        sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
-      } else {
-        sortState.key = key;
-        sortState.dir = key === 'boundary' ? 'asc' : 'desc';
-      }
+      if (sortState.key === key) sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+      else { sortState.key = key; sortState.dir = key === 'boundary' ? 'asc' : 'desc'; }
       renderTable();
+    }
+
+    function sortDcb(key) {
+      if (dcbSortState.key === key) dcbSortState.dir = dcbSortState.dir === 'asc' ? 'desc' : 'asc';
+      else { dcbSortState.key = key; dcbSortState.dir = key === 'boundary' ? 'asc' : 'desc'; }
+      renderDcbTable();
     }
 
     function setPreset(type) {
       const today = getTodayISO();
       const d = new Date();
-      if (type === 'today') {
-        dateFilter = { from: today, to: today, label: 'Today' };
-      } else if (type === 'week') {
+      if (type === 'today') dateFilter = { from: today, to: today, label: 'Today' };
+      else if (type === 'week') {
         d.setDate(d.getDate() - 6);
-        const f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        dateFilter = { from: f, to: today, label: 'Last 7 Days' };
+        dateFilter = { from: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, to: today, label: 'Last 7 Days' };
       } else if (type === 'month') {
-        const f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-        dateFilter = { from: f, to: today, label: 'This Month' };
-      } else {
-        dateFilter = { from: '', to: '', label: 'Full Year' };
-      }
+        dateFilter = { from: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`, to: today, label: 'This Month' };
+      } else dateFilter = { from: '', to: '', label: 'Full Year' };
       document.getElementById('fromDate').value = dateFilter.from;
       document.getElementById('toDate').value = dateFilter.to;
       renderTable();
@@ -827,38 +929,28 @@
       renderTable();
     }
 
-    // Day-Wise Receipts Graph
     function openGraphModal(preselectedBoundary = '') {
       const select = document.getElementById('graphBoundary');
       const uniqueNames = [...new Set(masterRows.map(m => m.boundary))].sort();
       select.innerHTML = `<option value="ALL">ALL BOUNDARIES</option>` +
         uniqueNames.map(b => `<option value="${b.replace(/"/g, '&quot;')}">${b}</option>`).join('');
+      if (preselectedBoundary && uniqueNames.includes(preselectedBoundary)) select.value = preselectedBoundary;
 
-      if (preselectedBoundary && uniqueNames.includes(preselectedBoundary)) {
-        select.value = preselectedBoundary;
-      }
-
-      // Default to last 7 days if current filter is empty or single day
       const gFrom = document.getElementById('graphFrom');
       const gTo = document.getElementById('graphTo');
       if (dateFilter.from && dateFilter.to && dateFilter.from !== dateFilter.to) {
-        gFrom.value = dateFilter.from;
-        gTo.value = dateFilter.to;
+        gFrom.value = dateFilter.from; gTo.value = dateFilter.to;
       } else {
         const today = getTodayISO();
-        const d = new Date();
-        d.setDate(d.getDate() - 6);
+        const d = new Date(); d.setDate(d.getDate() - 6);
         gFrom.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         gTo.value = today;
       }
-
       document.getElementById('graphModal').classList.add('open');
       renderDayWiseGraph();
     }
 
-    function closeGraphModal() {
-      document.getElementById('graphModal').classList.remove('open');
-    }
+    function closeGraphModal() { document.getElementById('graphModal').classList.remove('open'); }
 
     function renderDayWiseGraph() {
       const selected = document.getElementById('graphBoundary').value;
@@ -879,16 +971,12 @@
       const values = labels.map(d => dayCounts[d]);
       const totalReceipts = values.reduce((a, b) => a + b, 0);
 
-      document.getElementById('graphSummary').textContent =
-        labels.length > 0
-          ? `${selected} • Total Receipts: ${fmtNum(totalReceipts)} across ${labels.length} day(s)`
-          : `No receipt records found for ${selected} in this date range.`;
+      document.getElementById('graphSummary').textContent = labels.length > 0
+        ? `${selected} • Total Receipts: ${fmtNum(totalReceipts)} across ${labels.length} day(s)`
+        : `No receipt records found for ${selected} in this date range.`;
 
       const ctx = document.getElementById('dayWiseChart').getContext('2d');
       if (dayWiseChartInstance) dayWiseChartInstance.destroy();
-
-      const barColor = currentModule === 'water' ? 'rgba(0, 119, 182, 0.85)' : 'rgba(125, 0, 0, 0.85)';
-      const borderColor = currentModule === 'water' ? '#003b5c' : '#4a0000';
 
       dayWiseChartInstance = new Chart(ctx, {
         type: 'bar',
@@ -897,8 +985,8 @@
           datasets: [{
             label: 'Receipts Count',
             data: values,
-            backgroundColor: barColor,
-            borderColor: borderColor,
+            backgroundColor: currentModule === 'water' ? 'rgba(0, 119, 182, 0.85)' : 'rgba(125, 0, 0, 0.85)',
+            borderColor: currentModule === 'water' ? '#003b5c' : '#4a0000',
             borderWidth: 1,
             borderRadius: 4
           }]
@@ -906,15 +994,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: true, position: 'top' }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: { precision: 0 }
-            }
-          }
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
         }
       });
     }
@@ -923,70 +1003,48 @@
       const btn = document.getElementById('shareImgBtn');
       const card = document.getElementById('reportCard');
       const origText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Generating Image...';
-
+      btn.disabled = true; btn.textContent = 'Generating...';
       try {
         const canvas = await html2canvas(card, {
           scale: 2,
           backgroundColor: '#ffffff',
           useCORS: true,
-          windowWidth: Math.max(card.scrollWidth, 960)
+          windowWidth: Math.max(card.scrollWidth, currentModule === 'dcb' ? 1180 : 960)
         });
-        const modName = currentModule === 'water' ? 'Water_Charges' : 'Property_Tax';
+        const modName = currentModule === 'dcb' ? 'PT_DCB' : (currentModule === 'water' ? 'Water_Charges' : 'Property_Tax');
         const fileName = `DMM_${modName}_${getTodayISO()}.png`;
-
         canvas.toBlob(async blob => {
           if (!blob) throw new Error('Failed to build image');
           const file = new File([blob], fileName, { type: 'image/png' });
-
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: `Dharmavaram ${modName.replace('_', ' ')} Report`,
-              text: `${modName.replace('_', ' ')} Collections (${dateFilter.label}) - ${lastUpdatedLabel}`,
-              files: [file]
-            });
+            await navigator.share({ title: `Dharmavaram ${modName.replace('_', ' ')}`, text: `${modName.replace('_', ' ')} - ${lastUpdatedLabel}`, files: [file] });
           } else {
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            a.click();
-            URL.revokeObjectURL(url);
+            const a = document.createElement('a'); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
           }
-          btn.disabled = false;
-          btn.textContent = origText;
+          btn.disabled = false; btn.textContent = origText;
         }, 'image/png');
       } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          alert('Could not share image: ' + err.message);
-        }
-        btn.disabled = false;
-        btn.textContent = origText;
+        if (err && err.name !== 'AbortError') alert('Could not share image: ' + err.message);
+        btn.disabled = false; btn.textContent = origText;
       }
     }
 
     function parseCSV(text) {
       const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim().length > 0);
       const parseLine = line => {
-        const out = [];
-        let cur = '', inQ = false;
+        const out = []; let cur = '', inQ = false;
         for (let i = 0; i < line.length; i++) {
           const ch = line[i];
-          if (ch === '"') {
-            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
-            else inQ = !inQ;
-          } else if (ch === ',' && !inQ) {
-            out.push(cur.trim()); cur = '';
-          } else cur += ch;
+          if (ch === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+          else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+          else cur += ch;
         }
-        out.push(cur.trim());
-        return out;
+        out.push(cur.trim()); return out;
       };
       const headers = parseLine(lines[0] || '');
       const rows = lines.slice(1).map(l => {
-        const vals = parseLine(l);
-        const obj = {};
+        const vals = parseLine(l); const obj = {};
         headers.forEach((h, i) => obj[h] = vals[i] || '');
         return obj;
       });
@@ -996,13 +1054,11 @@
     function triggerFile(mode) {
       pendingUpload.mode = mode;
       const inp = document.getElementById('csvFileInput');
-      inp.value = '';
-      inp.click();
+      inp.value = ''; inp.click();
     }
 
     function handleFileSelected(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         const parsed = parseCSV(ev.target.result);
@@ -1027,7 +1083,10 @@
       const box = document.getElementById('mappingFields');
       document.getElementById('uploadStatus').textContent = '';
 
-      if (mode === 'collections') {
+      if (mode === 'dcb') {
+        document.getElementById('modalTitle').textContent = 'Upload PT DCB Report (CSV)';
+        box.innerHTML = `<div class="info-note">ℹ️ Auto-maps all standard columns from your <strong>PT DCB.csv</strong> (<code>Boundary Name</code>, <code>Assessment Count</code>, <code>Arrear/Current/Total Demand</code>, <code>Collection</code>, <code>Balance</code>), calculates <strong>Collection %</strong>, and skips the CSV Total row automatically.</div>`;
+      } else if (mode === 'collections') {
         document.getElementById('modalTitle').textContent = 'Upload Collection Report (CSV)';
         box.innerHTML =
           buildSelect('colBoundary', 'Secretariat / Sachivalayam / Boundary Column *', headers, ['secretariat', 'sachivalayam', 'boundary', 'ward']) +
@@ -1038,7 +1097,7 @@
         document.getElementById('modalTitle').textContent = `Upload ${itemLabel}s (CSV)`;
         box.innerHTML =
           buildSelect('colBoundary', 'Secretariat Ward / Boundary Name Column *', headers, ['secretariat', 'sachivalayam', 'boundary', 'ward']) +
-          `<div class="info-note">ℹ️ Each row in your CSV will be counted as <strong>1 ${itemLabel}</strong> for that Secretariat. Works identically for both Property Tax and Water Charges!</div>`;
+          `<div class="info-note">ℹ️ Each row in your CSV will be counted as <strong>1 ${itemLabel}</strong> for that Secretariat.</div>`;
       } else {
         document.getElementById('modalTitle').textContent = 'Update Weekly Master (CSV)';
         box.innerHTML =
@@ -1048,31 +1107,47 @@
       document.getElementById('uploadModal').classList.add('open');
     }
 
-    function closeModal() {
-      document.getElementById('uploadModal').classList.remove('open');
-    }
+    function closeModal() { document.getElementById('uploadModal').classList.remove('open'); }
+
+    const toNum = v => Number(String(v || '').replace(/[^0-9.\-]/g, '')) || 0;
 
     async function confirmUpload() {
       const pin = document.getElementById('adminPin').value.trim();
       const statusEl = document.getElementById('uploadStatus');
       const btn = document.getElementById('confirmUploadBtn');
-      if (!pin) {
-        statusEl.style.color = '#991b1b';
-        statusEl.textContent = 'Please enter the Admin PIN.';
-        return;
-      }
+      if (!pin) { statusEl.style.color = '#991b1b'; statusEl.textContent = 'Please enter the Admin PIN.'; return; }
 
       const { mode, rows } = pendingUpload;
       let payloadRows = [];
 
-      if (mode === 'collections') {
+      if (mode === 'dcb') {
+        payloadRows = rows
+          .filter(r => {
+            const b = String(r['Boundary Name'] || '').trim();
+            const sno = String(r['Sno'] || '').trim().toLowerCase();
+            return b && sno !== 'total' && b.toLowerCase() !== 'total';
+          })
+          .map(r => ({
+            boundary: String(r['Boundary Name']).trim(),
+            assessments: toNum(r['Assessment Count']),
+            arrDemand: toNum(r['Arrear Demand Total']),
+            curDemand: toNum(r['Current Demand Total']),
+            totDemand: toNum(r['Total Demand']),
+            arrColl: toNum(r['Arrear Collection Total']),
+            curColl: toNum(r['Current Collection Total']),
+            totColl: toNum(r['Total Collection']),
+            arrBal: toNum(r['Arrear Balance Tax']) + toNum(r['Arrear Balance Penalty']),
+            curBal: toNum(r['Current Balance Tax']) + toNum(r['Current Balance Penalty']),
+            totBal: toNum(r['Total Balance'])
+          }));
+      } else if (mode === 'collections') {
         const bCol = document.getElementById('colBoundary').value;
         const dCol = document.getElementById('colDate').value;
         const aCol = document.getElementById('colAmount').value;
         payloadRows = rows.filter(r => r[bCol]).map(r => ({
           date: normalizeDate(r[dCol]),
           boundary: String(r[bCol]).trim(),
-          amount: Number(String(r[aCol]).replace(/[^0-9.\-]/g, '')) || 0
+          amount: toNum(r[aCol])
         }));
       } else if (mode === 'balance') {
         const bCol = document.getElementById('colBoundary').value;
@@ -1083,16 +1158,13 @@
           const key = rawName.toUpperCase().replace(/\s+/g, ' ');
           counts[key] = (counts[key] || 0) + 1;
         });
-        payloadRows = Object.keys(counts).map(k => ({
-          boundary: k,
-          balance: counts[k]
-        }));
+        payloadRows = Object.keys(counts).map(k => ({ boundary: k, balance: counts[k] }));
       } else {
         const bCol = document.getElementById('colBoundary').value;
         const tCol = document.getElementById('colTotal').value;
         payloadRows = rows.filter(r => r[bCol]).map(r => ({
           boundary: String(r[bCol]).trim(),
-          total: Number(String(r[tCol]).replace(/[^0-9.\-]/g, '')) || 0
+          total: toNum(r[tCol])
         }));
       }
 
@@ -1126,14 +1198,9 @@
 
     function downloadTemplate(type) {
       let csv = '';
-      if (type === 'collections') {
-        csv = 'Payment Date,Sachivalayam,Amount Paid\n' + getTodayISO() + ',SIVANAGAR,4500\n' + getTodayISO() + ',SANJAYNAGAR,12500\n';
-      } else if (type === 'balance') {
-        csv = 'Secretariat Ward\nSIVANAGAR\nSIVANAGAR\nSANJAYNAGAR\n';
-      } else {
-        const countLabel = currentModule === 'water' ? 'Connection Count' : 'Assessment Count';
-        csv = `Boundary Name,${countLabel}\nSIVANAGAR,1076\nSANJAYNAGAR,715\n`;
-      }
+      if (type === 'collections') csv = 'Payment Date,Sachivalayam,Amount Paid\n' + getTodayISO() + ',SIVANAGAR,4500\n';
+      else if (type === 'balance') csv = 'Secretariat Ward\nSIVANAGAR\nSIVANAGAR\nSANJAYNAGAR\n';
+      else csv = `Boundary Name,${currentModule === 'water' ? 'Connection Count' : 'Assessment Count'}\nSIVANAGAR,1076\n`;
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
