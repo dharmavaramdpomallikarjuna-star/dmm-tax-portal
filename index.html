@@ -92,6 +92,11 @@
     .sync-badge.loading { background: #fef9c3; color: #854d0e; }
     .sync-badge.error { background: #fee2e2; color: #991b1b; }
 
+    .rank-badge {
+      background: #fef3c7; color: #92400e; padding: 2px 10px; border-radius: 999px;
+      font-weight: 800; border: 1px solid #f59e0b; cursor: pointer; font-size: 12px;
+    }
+
     .filter-bar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px;
       padding-top: 8px; border-top: 1px dashed #e5e7eb;
@@ -101,7 +106,8 @@
     .report-card { background: #fff; border: 2px solid #111; border-radius: 4px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
     .last-updated-bar {
       background: #f9fafb; border-bottom: 1px solid #d1d5db; padding: 6px 12px;
-      font-size: 12px; font-weight: 600; color: #374151; display: flex; justify-content: space-between;
+      font-size: 12px; font-weight: 600; color: #374151; display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; justify-content: space-between;
     }
 
     .report-banner {
@@ -114,6 +120,20 @@
 
     .report-banner .brand-left { position: absolute; left: 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; opacity: 0.92; }
     .report-banner h1 { font-size: 20px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; text-align: center; }
+
+    /* ULB Racers Card */
+    .racers-box {
+      border-top: 2px solid #111; background: #fffbeb; padding: 10px 12px;
+    }
+    .racers-title {
+      font-size: 12.5px; font-weight: 800; color: #92400e; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .racers-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+    .racers-table th { background: #78350f; color: #fff; border: 1px solid #451a03; padding: 5px 8px; text-align: center; }
+    .racers-table td { border: 1px solid #d1d5db; padding: 4px 8px; font-weight: 600; }
+    .racers-table tr.is-dmm { background: #fef08a; font-weight: 800; color: #7f1d1d; }
+    .racers-table tr.is-dmm td { border: 1.5px solid #b45309; font-weight: 800; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -202,7 +222,7 @@
         </div>
         <div class="btn-group">
           <span id="syncBadge" class="sync-badge">Checking live data...</span>
-          <button class="btn btn-sm" onclick="fetchLiveData()">↻ Refresh</button>
+          <button class="btn btn-sm" onclick="fetchLiveData(); fetchULBRank();">↻ Refresh</button>
           <button class="btn btn-sm btn-primary" onclick="window.print()">PDF / Print</button>
           <button class="btn btn-sm btn-master-toggle" id="masterModeBtn" onclick="toggleMasterMode()">🔐 Master Mode</button>
         </div>
@@ -246,6 +266,7 @@
     <div class="report-card" id="reportCard">
       <div class="last-updated-bar">
         <span id="lastUpdatedText">Last Updated: Loading...</span>
+        <span id="ulbRankBadge" class="rank-badge" title="Click to show/hide racers" onclick="toggleRacersBox()">🏆 Rank: Loading...</span>
         <span id="rangeSummaryText">Showing: Today</span>
       </div>
       <div class="report-banner">
@@ -257,6 +278,25 @@
           <thead id="tableHead"></thead>
           <tbody id="reportBody"></tbody>
           <tfoot id="tableFoot"></tfoot>
+        </table>
+      </div>
+
+      <!-- ULB Racers: 3 Above & 3 Below Dharmavaram -->
+      <div class="racers-box" id="racersBox" style="display:none;">
+        <div class="racers-title">
+          <span>🏁 LIVE ULB RANKING RACERS (3 ABOVE & 3 BELOW DHARMAVARAM)</span>
+          <span id="racersMeta" style="font-weight:600; color:#78350f;"></span>
+        </div>
+        <table class="racers-table">
+          <thead>
+            <tr>
+              <th style="width:70px;">Rank</th>
+              <th style="text-align:left;">ULB Name</th>
+              <th style="width:120px;">Achievement %</th>
+              <th style="width:130px;">Gap vs DMM</th>
+            </tr>
+          </thead>
+          <tbody id="racersBody"></tbody>
         </table>
       </div>
     </div>
@@ -330,7 +370,7 @@
       'PRTSTREET','GEETHANAGAR','BOYASTREET','DURGANAGAR-01'
     ];
 
-    let currentModule = 'property'; // property | water | dcb | wcdcb
+    let currentModule = 'property';
     let masterRows = REFERENCE_BOUNDARIES.map(b => ({ boundary: b, total: 0, balance: 0 }));
     let collections = [];
     let dcbRows = [];
@@ -393,19 +433,54 @@
       btn.textContent = masterModeOpen ? '🔓 Hide Master Mode' : '🔐 Master Mode';
     }
 
+    function toggleRacersBox() {
+      const box = document.getElementById('racersBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
     function setBadge(text, cls) {
       const el = document.getElementById('syncBadge');
       el.textContent = text;
       el.className = 'sync-badge ' + (cls || '');
     }
 
+    async function fetchULBRank() {
+      const badge = document.getElementById('ulbRankBadge');
+      const box = document.getElementById('racersBox');
+      const body = document.getElementById('racersBody');
+      const meta = document.getElementById('racersMeta');
+      try {
+        const res = await fetch(`${API_URL}?module=rank`, { method: 'GET', cache: 'no-store' });
+        const json = await res.json();
+        if (json.status === 'ok' && json.rank) {
+          const dmmPct = Number(json.achievementPct) || 0;
+          badge.textContent = `🏆 State Rank: #${json.rank} / ${json.totalULBs} (${dmmPct.toFixed(2)}%)`;
+          meta.textContent = `Total ULBs: ${json.totalULBs}`;
+          if (Array.isArray(json.neighbors) && json.neighbors.length > 0) {
+            body.innerHTML = json.neighbors.map(n => {
+              const diff = (Number(n.pct) - dmmPct).toFixed(2);
+              const gapText = n.isDmm ? '—' : (diff > 0 ? `+${diff}% ahead` : `${diff}% behind`);
+              return `
+                <tr class="${n.isDmm ? 'is-dmm' : ''}">
+                  <td style="text-align:center;">#${n.rank}</td>
+                  <td style="text-align:left;">${n.name}${n.isDmm ? ' ⭐' : ''}</td>
+                  <td style="text-align:center;">${Number(n.pct).toFixed(2)}%</td>
+                  <td style="text-align:center;">${gapText}</td>
+                </tr>`;
+            }).join('');
+            box.style.display = 'block';
+          }
+        } else {
+          badge.textContent = '🏆 State Rank: Unavailable';
+        }
+      } catch (e) {
+        badge.textContent = '🏆 State Rank: Offline';
+      }
+    }
+
     function switchModule(mod) {
       currentModule = mod;
-      const isWater = mod === 'water';
-      const isDcb = mod === 'dcb';
-      const isWcDcb = mod === 'wcdcb';
-      const isAnyDcb = isDcb || isWcDcb;
-
+      const isWater = mod === 'water', isDcb = mod === 'dcb', isWcDcb = mod === 'wcdcb', isAnyDcb = isDcb || isWcDcb;
       document.body.classList.toggle('water-theme', isWater);
       document.body.classList.toggle('dcb-theme', isDcb);
       document.body.classList.toggle('wcdcb-theme', isWcDcb);
@@ -429,7 +504,6 @@
       };
       document.getElementById('reportHeading').textContent = titles[mod][0];
       document.getElementById('modalModuleLabel').textContent = titles[mod][1];
-
       renderTable();
       fetchLiveData();
     }
@@ -818,7 +892,6 @@
             totBal: toNum(r['Total Balance'])
           }));
       } else if (mode === 'wcdcb') {
-        // Parse WC DCB by exact column index (handles duplicate Arrears/Current/Total headers)
         payloadRows = rawRows
           .filter(cols => {
             const b = String(cols[0] || '').trim();
@@ -882,6 +955,7 @@
 
     setPreset('today');
     fetchLiveData();
+    fetchULBRank();
   </script>
 </body>
 </html>
