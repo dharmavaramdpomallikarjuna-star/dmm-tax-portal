@@ -5,6 +5,7 @@
   <meta name="viewport" id="viewportMeta" content="width=device-width, initial-scale=1.0" />
   <title>Dharmavaram Municipality - Tax Collections Portal</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --maroon-dark: #4a0000;
@@ -119,23 +120,42 @@
     .btn-green:hover { background: #166534; }
     .btn-blue { background: #1d4ed8; color: #fff; border-color: #1e40af; }
     .btn-blue:hover { background: #1e40af; }
-    .btn-dark { background: #1f2937; color: #fff; border-color: #111827; }
-    .btn-dark:hover { background: #111827; }
     .btn-sm { padding: 4px 9px; font-size: 12px; }
 
-    /* Highlighted, Larger Share Image Button */
-    .btn-share-highlight {
-      background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-      color: #ffffff;
-      border: 2px solid #075e54;
+    /* Master Mode Panel (Hidden by default) */
+    .master-panel {
+      display: none;
+      background: #f9fafb;
+      border: 1px dashed #9ca3af;
+      border-radius: 8px;
+      padding: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .master-panel.open { display: flex; }
+
+    /* Large Action Buttons (Share Image & Desktop Mode matched in size) */
+    .btn-action-lg {
       padding: 10px 20px;
       font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.3px;
       border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(18, 140, 126, 0.38);
       cursor: pointer;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-share-highlight {
+      background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+      color: #ffffff;
+      border: 2px solid #075e54;
+      box-shadow: 0 4px 12px rgba(18, 140, 126, 0.38);
     }
     .btn-share-highlight:hover {
       background: linear-gradient(135deg, #22c55e 0%, #075e54 100%);
@@ -146,6 +166,29 @@
       opacity: 0.7;
       cursor: not-allowed;
       transform: none;
+    }
+
+    .btn-desktop-lg {
+      background: linear-gradient(135deg, #374151 0%, #111827 100%);
+      color: #ffffff;
+      border: 2px solid #111827;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.25);
+    }
+    .btn-desktop-lg:hover {
+      background: linear-gradient(135deg, #4b5563 0%, #1f2937 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-master-toggle {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      font-weight: 700;
+    }
+    .btn-master-toggle.active {
+      background: #d97706;
+      color: #fff;
+      border-color: #b45309;
     }
 
     .sync-badge {
@@ -178,11 +221,6 @@
       border-radius: 6px;
       font-size: 13px;
     }
-
-    body.commissioner-mode .toolbar,
-    body.commissioner-mode .module-tabs { display: none; }
-    .exit-commissioner { display: none; margin-bottom: 10px; text-align: right; }
-    body.commissioner-mode .exit-commissioner { display: block; }
 
     /* Printable Report Card */
     .report-card {
@@ -256,7 +294,16 @@
 
     tbody td { border: 1px solid #333; padding: 5px 8px; font-weight: 600; color: #111; }
     tbody td.col-sno { text-align: center; width: 48px; background: #fff; }
-    tbody td.col-name { text-align: left; font-weight: 700; background: #fff; }
+    tbody td.col-name {
+      text-align: left;
+      font-weight: 700;
+      background: #fff;
+      cursor: pointer;
+    }
+    tbody td.col-name:hover {
+      background: #eff6ff;
+      text-decoration: underline;
+    }
     tbody td.col-num { text-align: right; font-variant-numeric: tabular-nums; }
     tbody td.col-center { text-align: center; font-variant-numeric: tabular-nums; }
 
@@ -274,7 +321,7 @@
     tfoot td.col-num { text-align: right; }
     tfoot td.col-center { text-align: center; }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -290,10 +337,13 @@
     .modal {
       background: #fff;
       border-radius: 10px;
-      max-width: 500px;
+      max-width: 520px;
       width: 100%;
       overflow: hidden;
       box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+    .modal.modal-wide {
+      max-width: 780px;
     }
     .modal-header {
       background: var(--maroon-dark);
@@ -311,6 +361,18 @@
     .form-group select, .form-group input {
       width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px;
     }
+    .graph-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .graph-controls .form-group { flex: 1; min-width: 140px; }
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
     .modal-note {
       font-size: 12px; color: #991b1b; background: #fef2f2;
       border: 1px solid #fecaca; padding: 8px 10px; border-radius: 6px;
@@ -327,7 +389,7 @@
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
       body { background: #fff; padding: 0; min-width: auto !important; }
-      .toolbar, .module-tabs, .exit-commissioner, .modal-backdrop { display: none !important; }
+      .toolbar, .module-tabs, .modal-backdrop { display: none !important; }
       .report-card { border: 1.5px solid #000; box-shadow: none; }
       table { font-size: 10.5px; }
       tbody td, thead th { padding: 3px 5px; }
@@ -338,36 +400,33 @@
 </head>
 <body>
   <div class="container">
-    <div class="exit-commissioner">
-      <button class="btn btn-sm" onclick="toggleCommissioner(false)">← Show Controls</button>
-    </div>
-
     <!-- Module Switcher -->
     <div class="module-tabs">
       <button class="tab-btn active-pt" id="tabProperty" onclick="switchModule('property')">🏛️ Property Tax</button>
       <button class="tab-btn" id="tabWater" onclick="switchModule('water')">💧 Water Charges</button>
     </div>
 
-    <!-- Admin Toolbar -->
+    <!-- Admin & Action Toolbar -->
     <div class="toolbar">
       <div class="toolbar-row">
+        <div class="btn-group">
+          <button class="btn-action-lg btn-share-highlight" id="shareImgBtn" onclick="shareAsImage()">📲 Share Image</button>
+          <button class="btn-action-lg btn-desktop-lg" id="desktopModeBtn" onclick="toggleDesktopMode()">🖥️ Desktop Mode</button>
+        </div>
+        <div class="btn-group">
+          <span id="syncBadge" class="sync-badge">Checking live data...</span>
+          <button class="btn btn-sm" onclick="fetchLiveData()">↻ Refresh</button>
+          <button class="btn btn-sm btn-primary" onclick="window.print()">PDF / Print</button>
+          <button class="btn btn-sm btn-master-toggle" id="masterModeBtn" onclick="toggleMasterMode()">🔐 Master Mode</button>
+        </div>
+      </div>
+
+      <!-- Hidden Upload Controls inside Master Mode -->
+      <div class="master-panel" id="masterPanel">
         <div class="btn-group">
           <button class="btn btn-primary" onclick="triggerFile('collections')">Upload Collection Report (CSV)</button>
           <button class="btn btn-blue" onclick="triggerFile('balance')">Upload Balance CSV</button>
           <button class="btn btn-green" onclick="triggerFile('master')">Update Weekly Master (CSV)</button>
-        </div>
-        <div class="btn-group">
-          <button class="btn-share-highlight" id="shareImgBtn" onclick="shareAsImage()">📲 Share Image</button>
-        </div>
-      </div>
-
-      <div class="toolbar-row">
-        <div class="btn-group">
-          <span id="syncBadge" class="sync-badge">Checking live data...</span>
-          <button class="btn btn-sm" onclick="fetchLiveData()">↻ Refresh</button>
-          <button class="btn btn-sm btn-dark" id="desktopModeBtn" onclick="toggleDesktopMode()">🖥️ Desktop Mode: OFF</button>
-          <button class="btn btn-sm" onclick="toggleCommissioner(true)">Commissioner View</button>
-          <button class="btn btn-sm btn-primary" onclick="window.print()">PDF / Print</button>
         </div>
         <div style="font-size:12px; color:#6b7280;">
           Templates:
@@ -386,6 +445,7 @@
         <button class="btn btn-sm" onclick="setPreset('week')">Last 7 Days</button>
         <button class="btn btn-sm" onclick="setPreset('month')">This Month</button>
         <button class="btn btn-sm" onclick="setPreset('all')">Full Year (All)</button>
+        <button class="btn btn-sm btn-blue" style="margin-left:auto;" onclick="openGraphModal()">📊 Day-Wise Graph</button>
       </div>
     </div>
 
@@ -424,9 +484,9 @@
           <tfoot>
             <tr>
               <td colspan="2" class="col-label">Total</td>
-              <td class="col-num" id="totTotal">0</td>
-              <td class="col-num" id="totCollected">0</td>
-              <td class="col-num" id="totBalance">0</td>
+              <td class="col-center" id="totTotal">0</td>
+              <td class="col-center" id="totCollected">0</td>
+              <td class="col-center" id="totBalance">0</td>
               <td class="col-center" id="totReceipts">0</td>
               <td class="col-num" id="totAmount">₹ 0</td>
             </tr>
@@ -461,6 +521,39 @@
     </div>
   </div>
 
+  <!-- Day-Wise Receipts Graph Modal -->
+  <div class="modal-backdrop" id="graphModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 id="graphModalTitle">📊 Day-Wise Receipts Graph</h2>
+        <button class="modal-close" onclick="closeGraphModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="graph-controls">
+          <div class="form-group">
+            <label for="graphBoundary">Boundary / Secretariat</label>
+            <select id="graphBoundary" onchange="renderDayWiseGraph()"></select>
+          </div>
+          <div class="form-group">
+            <label for="graphFrom">From Date</label>
+            <input type="date" id="graphFrom" onchange="renderDayWiseGraph()" />
+          </div>
+          <div class="form-group">
+            <label for="graphTo">To Date</label>
+            <input type="date" id="graphTo" onchange="renderDayWiseGraph()" />
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="dayWiseChart"></canvas>
+        </div>
+        <div id="graphSummary" style="font-size:13px; font-weight:700; color:#374151; text-align:center;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeGraphModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyuBkzKyrUjFH5t-q3aHFkEZN9q788FABGb9ZIIzcbxXz5a-BZjSi7cB3vuXGyWVy_Pvg/exec';
 
@@ -483,6 +576,8 @@
     let dateFilter = { from: '', to: '', label: 'Today' };
     let pendingUpload = { mode: null, headers: [], rows: [] };
     let desktopMode = false;
+    let masterModeOpen = false;
+    let dayWiseChartInstance = null;
 
     const norm = s => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
     const fmtNum = n => Number(n || 0).toLocaleString('en-IN');
@@ -522,8 +617,16 @@
         btn.textContent = '📱 Mobile Mode';
       } else {
         vp.setAttribute('content', 'width=device-width, initial-scale=1.0');
-        btn.textContent = '🖥️ Desktop Mode: OFF';
+        btn.textContent = '🖥️ Desktop Mode';
       }
+    }
+
+    function toggleMasterMode() {
+      masterModeOpen = !masterModeOpen;
+      document.getElementById('masterPanel').classList.toggle('open', masterModeOpen);
+      const btn = document.getElementById('masterModeBtn');
+      btn.classList.toggle('active', masterModeOpen);
+      btn.textContent = masterModeOpen ? '🔓 Hide Master Mode' : '🔐 Master Mode';
     }
 
     function setBadge(text, cls) {
@@ -654,13 +757,14 @@
         tBal += row.balance;
         tRec += row.receipts;
         tAmt += row.amount;
+        const safeB = row.boundary.replace(/'/g, "\\'");
         return `
           <tr>
             <td class="col-sno">${i + 1}</td>
-            <td class="col-name">${row.boundary}</td>
-            <td class="col-num">${fmtNum(row.total)}</td>
-            <td class="col-num">${fmtNum(row.collected)}</td>
-            <td class="col-num" style="background:${getHeatColor(row.balance, bMin, bMax, true)}">${fmtNum(row.balance)}</td>
+            <td class="col-name" title="Click to view Day-Wise Receipts Graph" onclick="openGraphModal('${safeB}')">${row.boundary}</td>
+            <td class="col-center">${fmtNum(row.total)}</td>
+            <td class="col-center">${fmtNum(row.collected)}</td>
+            <td class="col-center" style="background:${getHeatColor(row.balance, bMin, bMax, true)}">${fmtNum(row.balance)}</td>
             <td class="col-center" style="background:${getHeatColor(row.receipts, rMin, rMax, false)}">${fmtNum(row.receipts)}</td>
             <td class="col-num" style="background:${getHeatColor(row.amount, aMin, aMax, false)}">${fmtCur(row.amount)}</td>
           </tr>
@@ -723,8 +827,96 @@
       renderTable();
     }
 
-    function toggleCommissioner(on) {
-      document.body.classList.toggle('commissioner-mode', on);
+    // Day-Wise Receipts Graph
+    function openGraphModal(preselectedBoundary = '') {
+      const select = document.getElementById('graphBoundary');
+      const uniqueNames = [...new Set(masterRows.map(m => m.boundary))].sort();
+      select.innerHTML = `<option value="ALL">ALL BOUNDARIES</option>` +
+        uniqueNames.map(b => `<option value="${b.replace(/"/g, '&quot;')}">${b}</option>`).join('');
+
+      if (preselectedBoundary && uniqueNames.includes(preselectedBoundary)) {
+        select.value = preselectedBoundary;
+      }
+
+      // Default to last 7 days if current filter is empty or single day
+      const gFrom = document.getElementById('graphFrom');
+      const gTo = document.getElementById('graphTo');
+      if (dateFilter.from && dateFilter.to && dateFilter.from !== dateFilter.to) {
+        gFrom.value = dateFilter.from;
+        gTo.value = dateFilter.to;
+      } else {
+        const today = getTodayISO();
+        const d = new Date();
+        d.setDate(d.getDate() - 6);
+        gFrom.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        gTo.value = today;
+      }
+
+      document.getElementById('graphModal').classList.add('open');
+      renderDayWiseGraph();
+    }
+
+    function closeGraphModal() {
+      document.getElementById('graphModal').classList.remove('open');
+    }
+
+    function renderDayWiseGraph() {
+      const selected = document.getElementById('graphBoundary').value;
+      const from = document.getElementById('graphFrom').value;
+      const to = document.getElementById('graphTo').value;
+      const targetNorm = norm(selected);
+
+      const dayCounts = {};
+      collections.forEach(c => {
+        if (!c.date) return;
+        if (from && c.date < from) return;
+        if (to && c.date > to) return;
+        if (selected !== 'ALL' && norm(c.boundary) !== targetNorm) return;
+        dayCounts[c.date] = (dayCounts[c.date] || 0) + 1;
+      });
+
+      const labels = Object.keys(dayCounts).sort();
+      const values = labels.map(d => dayCounts[d]);
+      const totalReceipts = values.reduce((a, b) => a + b, 0);
+
+      document.getElementById('graphSummary').textContent =
+        labels.length > 0
+          ? `${selected} • Total Receipts: ${fmtNum(totalReceipts)} across ${labels.length} day(s)`
+          : `No receipt records found for ${selected} in this date range.`;
+
+      const ctx = document.getElementById('dayWiseChart').getContext('2d');
+      if (dayWiseChartInstance) dayWiseChartInstance.destroy();
+
+      const barColor = currentModule === 'water' ? 'rgba(0, 119, 182, 0.85)' : 'rgba(125, 0, 0, 0.85)';
+      const borderColor = currentModule === 'water' ? '#003b5c' : '#4a0000';
+
+      dayWiseChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Receipts Count',
+            data: values,
+            backgroundColor: barColor,
+            borderColor: borderColor,
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true, position: 'top' }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 }
+            }
+          }
+        }
+      });
     }
 
     async function shareAsImage() {
@@ -883,7 +1075,6 @@
           amount: Number(String(r[aCol]).replace(/[^0-9.\-]/g, '')) || 0
         }));
       } else if (mode === 'balance') {
-        // Auto-count rows per Secretariat for both Property Tax and Water Charges
         const bCol = document.getElementById('colBoundary').value;
         const counts = {};
         rows.forEach(r => {
