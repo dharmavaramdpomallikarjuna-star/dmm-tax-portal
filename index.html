@@ -45,6 +45,7 @@
       text-shadow: 0 1px 2px rgba(0,0,0,0.35);
       white-space: nowrap;
       user-select: none;
+      text-decoration: none;
     }
     .gloss-btn::before {
       content: "";
@@ -84,6 +85,28 @@
     .btn-lg { padding: 11px 22px; font-size: 14px; min-height: 44px; }
     .btn-md { padding: 8px 16px; font-size: 12.5px; }
     .btn-sm { padding: 6px 12px; font-size: 11.5px; }
+
+    /* Inline Call Button inside Boundary cell */
+    .boundary-cell-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .row-call-btn {
+      background: linear-gradient(180deg, #35d058 0%, #0a9e24 100%);
+      color: #fff;
+      border: 1px solid #065f14;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(10,158,36,0.3);
+      flex-shrink: 0;
+    }
+    .row-call-btn:hover { filter: brightness(1.08); transform: scale(1.04); }
 
     /* Module Tabs */
     .module-tabs { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -126,7 +149,7 @@
       align-items: center; justify-content: space-between;
     }
 
-    /* Prominent State Rank Hero Badge (Solid fallback + dark text for html2canvas) */
+    /* Prominent State Rank Hero Badge */
     .rank-hero-bar {
       background-color: #fef9c3;
       background-image: linear-gradient(90deg, #fffbeb 0%, #fef08a 50%, #fffbeb 100%);
@@ -221,8 +244,8 @@
     tbody td { border: 1px solid #333; padding: 5px 6px; font-weight: 800; color: #111; }
     tbody td.col-sno { text-align: center; width: 42px; background: #fff; font-weight: 900; }
     tbody td.col-name { text-align: left; font-weight: 800; background: #fff; }
-    tbody td.col-name.clickable { cursor: pointer; }
-    tbody td.col-name.clickable:hover { background: #eff6ff; text-decoration: underline; }
+    tbody td.col-name .name-text { cursor: pointer; }
+    tbody td.col-name .name-text:hover { color: #1d4ed8; text-decoration: underline; }
     tbody td.col-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; }
     tbody td.col-center { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; }
 
@@ -235,14 +258,15 @@
     body.wcdcb-theme tfoot td { background: var(--wcdcb-dark); border-color: #042f2e; }
     tfoot td.col-label { text-align: left; } tfoot td.col-num { text-align: right; } tfoot td.col-center { text-align: center; }
 
-    /* Modals */
+    /* Modals & Floating Contact Plate */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58);
       z-index: 1000; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 14px; max-width: 520px; width: 100%; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.3); }
+    .modal { background: #fff; border-radius: 16px; max-width: 520px; width: 100%; overflow: hidden; box-shadow: 0 24px 55px rgba(0,0,0,0.35); }
     .modal.modal-wide { max-width: 780px; }
+    .modal.modal-contact { max-width: 390px; }
     .modal-header { background: var(--maroon-dark); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
     body.water-theme .modal-header { background: var(--water-dark); }
     body.dcb-theme .modal-header { background: var(--dcb-dark); }
@@ -259,10 +283,25 @@
     .info-note { font-size: 12px; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px 10px; border-radius: 8px; }
     .modal-footer { padding: 12px 16px; background: #f9fafb; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 10px; }
 
+    /* Contact Card Styling */
+    .contact-profile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 6px 0 2px; }
+    .contact-avatar { width: 96px; height: 96px; }
+    .contact-name { font-size: 18px; font-weight: 900; color: #111827; margin-top: 4px; }
+    .contact-desig { font-size: 13px; font-weight: 800; color: #4b5563; }
+    .contact-status {
+      display: inline-block; padding: 4px 14px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .status-regular  { background: #dcfce7; color: #166534; border: 1.5px solid #22c55e; }
+    .status-incharge { background: #ffedd5; color: #9a3412; border: 1.5px solid #f97316; }
+    .contact-phone { font-size: 16px; font-weight: 900; color: #1e293b; letter-spacing: 0.6px; margin-top: 2px; }
+    .contact-actions { display: flex; gap: 10px; width: 100%; margin-top: 8px; }
+    .contact-actions .gloss-btn { flex: 1; padding: 11px 10px; font-size: 13px; }
+
     @media print {
       @page { size: A4 landscape; margin: 6mm; }
       body { background: #fff; padding: 0; min-width: auto !important; }
-      .toolbar, .module-tabs, .modal-backdrop, .racers-search-wrap { display: none !important; }
+      .toolbar, .module-tabs, .modal-backdrop, .racers-search-wrap, .row-call-btn { display: none !important; }
       .report-card { border: 1.5px solid #000; box-shadow: none; }
       .racers-table-wrap { max-height: none; overflow: visible; }
       table { font-size: 10px; } tbody td, thead th { padding: 3px 4px; } tfoot td { padding: 4px 4px; font-size: 10.5px; }
@@ -385,6 +424,29 @@
     </div>
   </div>
 
+  <!-- Floating Secretary Contact Plate (Property Tax ONLY) -->
+  <div class="modal-backdrop" id="contactModal" onclick="if(event.target===this) closeContactModal()">
+    <div class="modal modal-contact">
+      <div class="modal-header">
+        <h2 id="contactModalBoundary">BOUNDARY CONTACT</h2>
+        <button class="modal-close" onclick="closeContactModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="contact-profile">
+          <div class="contact-avatar" id="contactAvatar"></div>
+          <div class="contact-name" id="contactName">—</div>
+          <div class="contact-desig" id="contactDesig">—</div>
+          <div class="contact-status status-regular" id="contactStatus">REGULAR</div>
+          <div class="contact-phone" id="contactPhone">—</div>
+          <div class="contact-actions">
+            <a class="gloss-btn g-blue" id="contactCallLink" href="#">📞 Call</a>
+            <a class="gloss-btn g-green" id="contactWaLink" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Upload Modal -->
   <div class="modal-backdrop" id="uploadModal">
     <div class="modal">
@@ -444,6 +506,70 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyuBkzKyrUjFH5t-q3aHFkEZN9q788FABGb9ZIIzcbxXz5a-BZjSi7cB3vuXGyWVy_Pvg/exec';
 
+    // Property Tax Secretary Contacts (from CONTACT DETAILS.xlsx)
+    const PT_CONTACTS = {
+      "PARTHASARADHINAGAR-02": { name: "SAI PRAKASH BYMUTHAKA", gender: "MALE", phone: "9441066210", designation: "JUNIOR ASSISTANT", status: "INCHARGE" },
+      "CHANDRABABUNAGAR": { name: "MOHAN REDDY M", gender: "MALE", phone: "8121911910", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "MARKETSTREET": { name: "THEJASWINI KOVVURU", gender: "FEMALE", phone: "9494516136", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "SUNDARAIAHNAGAR": { name: "NAGARJUNA E", gender: "MALE", phone: "9493366074", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "GANDHINAGAR": { name: "ADINARAYANA S", gender: "MALE", phone: "9491949192", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "GEETHANAGAR": { name: "UBEDULLA SYED", gender: "MALE", phone: "8099984282", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "GOODSSHEDKOTTALU": { name: "KALAVATHI DALA", gender: "FEMALE", phone: "9347521496", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "INDIRAMMACOLONY": { name: "NARESH A", gender: "MALE", phone: "9052181862", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "JJRNAGAR": { name: "PADMAVATHI S", gender: "FEMALE", phone: "8328617025", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "LCKPURAM": { name: "MADHU GUJJALA", gender: "MALE", phone: "9553869035", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "MARUTHINAGAR": { name: "BHARATH KUMAR REDDY CHITTIBALA", gender: "MALE", phone: "8985696754", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "SAINAGAR": { name: "CHANDRA KOTHAKOTA", gender: "MALE", phone: "7993364327", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "SARADANAGAR": { name: "LAKSHMI JANAGONDA", gender: "FEMALE", phone: "9502590584", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "SIVANAGAR": { name: "SANKARA REDDY GORLA", gender: "MALE", phone: "9491866193", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "TEACHARSCOLONY": { name: "NALLAPAREDDY MANDALA", gender: "MALE", phone: "6301681062", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "BALAJINAGAR": { name: "BHASKAR K", gender: "MALE", phone: "9676712273", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "BATTAALAPALLIROAD": { name: "MOHAN REDDY M", gender: "MALE", phone: "8121911910", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "BOYASTREET": { name: "KARIMUN P", gender: "FEMALE", phone: "9164490250", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "BRAHMINSTREET": { name: "BALAJI CHINTHA", gender: "MALE", phone: "9494931304", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "DURGANAGAR-01": { name: "DINESH KUMAR BAVULA", gender: "MALE", phone: "6300787448", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "DURGANAGAR-02": { name: "ANUSHA AMBARKAR", gender: "FEMALE", phone: "9493270460", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "INDIRANAGAR": { name: "SAIMOHAN D", gender: "MALE", phone: "8143123959", designation: "WARD ADMINISTRATIVE SECRETARY", status: "INCHARGE" },
+      "KESAVANAGAR": { name: "ABDULLAVALI PAPPURU", gender: "MALE", phone: "8639333541", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "KETHIREDDY COLONY": { name: "HARIBHUSHANA ADIANDHRA", gender: "MALE", phone: "8367025410", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "KOTHAPETA": { name: "BHASKAR K", gender: "MALE", phone: "9676712273", designation: "WARD ADMINISTRATIVE SECRETARY", status: "INCHARGE" },
+      "LAKSHMINAGAR": { name: "LASKHMI DEVI KESAGALLA", gender: "FEMALE", phone: "7989287819", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "LINGASETTYPALYAM": { name: "CHIRANJEEVI PATTIPATI", gender: "MALE", phone: "9948053992", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "LONIKOTA": { name: "NEELAVENI B", gender: "FEMALE", phone: "8142990142", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "NESEPETA": { name: "HEMALATHA BANDI", gender: "FEMALE", phone: "6302519616", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "PARTHASARADHINAGAR-01": { name: "GOVARDHANA D", gender: "MALE", phone: "9963243128", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "PRTSTREET": { name: "SAIMOHAN D", gender: "MALE", phone: "8143123959", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "RAJENDRANAGAR": { name: "SHOBA RANI B", gender: "FEMALE", phone: "9703233509", designation: "BILL COLLECTOR", status: "REGULAR" },
+      "RAMNAGAR": { name: "Chandrika H", gender: "FEMALE", phone: "9959056246", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "SANJAYNAGAR": { name: "MAHABOOB BASHA S", gender: "MALE", phone: "9885521634", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "SBICOLONY": { name: "CHANDRA SEKHAR REDDY THIMMISETTY", gender: "MALE", phone: "8985929173", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "SHANTHINAGAR": { name: "RAMESH BABU MALLELA", gender: "MALE", phone: "9494238001", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "THARAKARAMAPURAM": { name: "HARI KUMAR NARPALA", gender: "MALE", phone: "9849565594", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "THIKKASWAMYNAGAR": { name: "SAINATH REDDY C", gender: "MALE", phone: "8297290192", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
+      "YADAVASTREET": { name: "BALAJI CHINTHA", gender: "MALE", phone: "9494931304", designation: "WARD ADMINISTRATIVE SECRETARY", status: "INCHARGE" }
+    };
+
+    // Inline Gender Silhouette Logos (matching reference image)
+    const MALE_AVATAR_SVG = `
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="96" height="96">
+        <circle cx="60" cy="60" r="56" fill="#fff" stroke="#000" stroke-width="5"/>
+        <path d="M22 98 C24 80, 38 74, 48 72 L53 66 L67 66 L72 72 C82 74, 96 80, 98 98 A54 54 0 0 1 22 98 Z" fill="#000"/>
+        <polygon points="50,70 60,82 70,70 66,65 54,65" fill="#fff"/>
+        <polygon points="60,74 56,82 60,96 64,82" fill="#000"/>
+        <path d="M40 43 C38 22, 52 16, 62 18 C74 20, 81 30, 80 44 C78 36, 70 32, 62 32 C53 32, 47 36, 42 44 Z" fill="#000"/>
+        <path d="M41 44 C41 62, 50 70, 60 70 C70 70, 79 62, 79 44 C79 34, 70 30, 60 30 C50 30, 41 34, 41 44 Z" fill="#fff" stroke="#000" stroke-width="3"/>
+      </svg>`;
+
+    const FEMALE_AVATAR_SVG = `
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="96" height="96">
+        <circle cx="60" cy="60" r="56" fill="#fff" stroke="#000" stroke-width="5"/>
+        <path d="M35 48 C35 20, 50 15, 60 15 C70 15, 85 20, 85 48 L88 76 L32 76 Z" fill="#000"/>
+        <path d="M22 98 C24 80, 38 74, 48 72 L72 72 C82 74, 96 80, 98 98 A54 54 0 0 1 22 98 Z" fill="#000"/>
+        <path d="M47 72 L60 92 L73 72 Z" fill="#fff"/>
+        <rect x="53" y="64" width="14" height="10" fill="#fff"/>
+        <path d="M43 46 C43 62, 51 69, 60 69 C69 69, 77 62, 77 46 C77 38, 72 32, 65 30 C61 38, 52 44, 43 46 Z" fill="#fff" stroke="#000" stroke-width="2.5"/>
+      </svg>`;
+
     const REFERENCE_BOUNDARIES = [
       'SIVANAGAR','SUNDARAIAHNAGAR','DURGANAGAR-02','LCKPURAM','SANJAYNAGAR',
       'PARTHASARADHINAGAR-02','KESAVANAGAR','INDIRAMMACOLONY','NESEPETA','LAKSHMINAGAR',
@@ -475,6 +601,34 @@
     const fmtCur = n => '₹ ' + Math.round(Number(n || 0)).toLocaleString('en-IN');
     const fmtPct = n => Number(n || 0).toFixed(2) + '%';
     const toNum = v => Number(String(v || '').replace(/[^0-9.\-]/g, '')) || 0;
+
+    function openContactModal(boundary) {
+      const key = norm(boundary);
+      const info = PT_CONTACTS[key];
+      if (!info) {
+        alert('Contact details not found for ' + boundary);
+        return;
+      }
+      document.getElementById('contactModalBoundary').textContent = key;
+      document.getElementById('contactAvatar').innerHTML = info.gender === 'FEMALE' ? FEMALE_AVATAR_SVG : MALE_AVATAR_SVG;
+      document.getElementById('contactName').textContent = info.name;
+      document.getElementById('contactDesig').textContent = info.designation;
+
+      const statusEl = document.getElementById('contactStatus');
+      statusEl.textContent = info.status;
+      statusEl.className = 'contact-status ' + (info.status === 'INCHARGE' ? 'status-incharge' : 'status-regular');
+
+      const cleanPhone = String(info.phone).replace(/\D/g, '');
+      document.getElementById('contactPhone').textContent = '+91 ' + cleanPhone;
+      document.getElementById('contactCallLink').href = 'tel:+91' + cleanPhone;
+      document.getElementById('contactWaLink').href = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent('Hi ' + info.name + ', regarding ' + key + ' Property Tax collection:')}`;
+
+      document.getElementById('contactModal').classList.add('open');
+    }
+
+    function closeContactModal() {
+      document.getElementById('contactModal').classList.remove('open');
+    }
 
     function getTodayISO() {
       const d = new Date();
@@ -619,7 +773,6 @@
       document.getElementById('dateFilterBar').style.display = isAnyDcb ? 'none' : 'flex';
       document.getElementById('graphActionBtn').style.display = isAnyDcb ? 'none' : 'inline-flex';
 
-      // Show State Rank hero badge & Racers table ONLY on Property Tax tab
       document.getElementById('rankHeroBar').style.display = (mod === 'property') ? 'flex' : 'none';
       document.getElementById('racersBox').style.display = (mod === 'property' && allRankRows.length > 0) ? 'block' : 'none';
       if (mod === 'property' && allRankRows.length > 0) jumpToDmm();
@@ -733,10 +886,19 @@
       document.getElementById('reportBody').innerHTML = data.map((row, i) => {
         tTotal += row.total; tColl += row.collected; tBal += row.balance; tRec += row.receipts; tAmt += row.amount;
         const safeB = row.boundary.replace(/'/g, "\\'");
+        const hasCallBtn = (currentModule === 'property' && PT_CONTACTS[norm(row.boundary)]);
+        const callBtnHtml = hasCallBtn
+          ? `<button class="row-call-btn" title="View Secretary Contact" onclick="event.stopPropagation(); openContactModal('${safeB}')">📞 Call</button>`
+          : '';
         return `
           <tr>
             <td class="col-sno">${i + 1}</td>
-            <td class="col-name clickable" title="Click for Day-Wise Graph" onclick="openGraphModal('${safeB}')">${row.boundary}</td>
+            <td class="col-name">
+              <div class="boundary-cell-wrap">
+                <span class="name-text" title="Click for Day-Wise Graph" onclick="openGraphModal('${safeB}')">${row.boundary}</span>
+                ${callBtnHtml}
+              </div>
+            </td>
             <td class="col-center">${fmtNum(row.total)}</td>
             <td class="col-center">${fmtNum(row.collected)}</td>
             <td class="col-center" style="background:${getHeatColor(row.balance, bMin, bMax, true)}">${fmtNum(row.balance)}</td>
@@ -909,14 +1071,13 @@
       const racersWrap = document.getElementById('racersScrollWrap');
       const searchWrap = document.querySelector('.racers-search-wrap');
       const badge = document.getElementById('ulbRankBadge');
+      const callBtns = card.querySelectorAll('.row-call-btn');
 
       btn.disabled = true;
       btn.textContent = 'Generating...';
+      callBtns.forEach(b => b.style.display = 'none');
 
-      let savedMaxHeight = '';
-      let savedOverflow = '';
-      let savedBadgeBg = '';
-      let savedBadgeImg = '';
+      let savedMaxHeight = '', savedOverflow = '', savedBadgeBg = '', savedBadgeImg = '';
 
       if (isPropWithRacers) {
         if (searchWrap) searchWrap.style.display = 'none';
@@ -963,6 +1124,7 @@
       } catch (err) {
         console.warn('Share image error:', err);
       } finally {
+        callBtns.forEach(b => b.style.display = '');
         if (badge) {
           badge.style.backgroundImage = savedBadgeImg;
           badge.style.backgroundColor = savedBadgeBg;
