@@ -12,13 +12,13 @@
       --water-dark: #003b5c;  --water-mid: #005b8f;  --water-light: #0077b6;
       --dcb-dark: #14532d;    --dcb-mid: #166534;    --dcb-light: #15803d;
       --wcdcb-dark: #0f766e;  --wcdcb-mid: #115e59;  --wcdcb-light: #0d9488;
-      --bg: #f3f4f6; --card: #ffffff; --border: #d1d5db; --text: #111827;
+      --bg: #eef2f7; --card: #ffffff; --border: #d1d5db; --text: #111827;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg); color: var(--text); padding: 16px;
+      background: var(--bg); color: var(--text); padding: 14px;
     }
     body.desktop-mode { min-width: 1180px; overflow-x: auto; }
     body.desktop-mode .container { max-width: 1180px; width: 1180px; }
@@ -26,89 +26,134 @@
 
     .container { max-width: 1200px; margin: 0 auto; }
 
-    .module-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .tab-btn {
-      flex: 1; min-width: 140px; padding: 11px 12px; border-radius: 8px;
-      border: 2px solid #d1d5db; background: #fff; font-size: 13.5px; font-weight: 800;
-      letter-spacing: 0.3px; cursor: pointer; color: #374151; transition: all 0.15s ease;
+    /* ================= GLOSSY 3D PILL BUTTONS ================= */
+    .gloss-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.65);
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0.4px;
       text-transform: uppercase;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+      white-space: nowrap;
+      user-select: none;
     }
-    .tab-btn.active-pt    { background: linear-gradient(180deg, var(--maroon-light), var(--maroon-dark)); color: #fff; border-color: var(--maroon-dark); }
-    .tab-btn.active-wc    { background: linear-gradient(180deg, var(--water-light), var(--water-dark)); color: #fff; border-color: var(--water-dark); }
-    .tab-btn.active-dcb   { background: linear-gradient(180deg, var(--dcb-light), var(--dcb-dark)); color: #fff; border-color: var(--dcb-dark); }
-    .tab-btn.active-wcdcb { background: linear-gradient(180deg, var(--wcdcb-light), var(--wcdcb-dark)); color: #fff; border-color: var(--wcdcb-dark); }
+    .gloss-btn::before {
+      content: "";
+      position: absolute;
+      top: 2px; left: 8%; right: 8%;
+      height: 46%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.12) 100%);
+      pointer-events: none;
+    }
+    .gloss-btn::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.32);
+      pointer-events: none;
+    }
+    .gloss-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .gloss-btn:active { transform: translateY(1px) scale(0.98); filter: brightness(0.96); }
+    .gloss-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Color Themes matching uploaded glossy set */
+    .g-blue   { background: linear-gradient(180deg, #33b5ff 0%, #0077ff 50%, #0044cc 100%); box-shadow: 0 6px 14px rgba(0,110,255,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
+    .g-pink   { background: linear-gradient(180deg, #ff5ea8 0%, #e60067 50%, #990044 100%); box-shadow: 0 6px 14px rgba(230,0,103,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
+    .g-green  { background: linear-gradient(180deg, #35d058 0%, #0a9e24 50%, #065f14 100%); box-shadow: 0 6px 14px rgba(10,158,36,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
+    .g-purple { background: linear-gradient(180deg, #a855f7 0%, #7c3aed 50%, #4c1d95 100%); box-shadow: 0 6px 14px rgba(124,58,237,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
+    .g-royal  { background: linear-gradient(180deg, #4f46e5 0%, #1d4ed8 50%, #0b1e78 100%); box-shadow: 0 6px 14px rgba(29,78,216,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
+    .g-navy   { background: linear-gradient(180deg, #1e3a8a 0%, #0f172a 50%, #020617 100%); box-shadow: 0 6px 14px rgba(15,23,42,0.42), inset 0 -3px 6px rgba(0,0,0,0.38); }
+    .g-black  { background: linear-gradient(180deg, #52525b 0%, #18181b 50%, #000000 100%); box-shadow: 0 6px 14px rgba(0,0,0,0.42), inset 0 -3px 6px rgba(0,0,0,0.45); }
+    .g-orange { background: linear-gradient(180deg, #ffb347 0%, #ff7b00 50%, #cc4d00 100%); box-shadow: 0 6px 14px rgba(255,123,0,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
+    .g-teal   { background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 50%, #115e59 100%); box-shadow: 0 6px 14px rgba(13,148,136,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
+    .g-red    { background: linear-gradient(180deg, #ff6b4a 0%, #e11d00 50%, #8b0000 100%); box-shadow: 0 6px 14px rgba(225,29,0,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
+    .g-slate  { background: linear-gradient(180deg, #f3f4f6 0%, #d1d5db 50%, #9ca3af 100%); color: #1f2937; text-shadow: none; box-shadow: 0 4px 10px rgba(0,0,0,0.14), inset 0 -2px 4px rgba(0,0,0,0.16); }
+
+    /* Sizes */
+    .btn-lg { padding: 11px 22px; font-size: 14px; min-height: 44px; }
+    .btn-md { padding: 8px 16px; font-size: 12.5px; }
+    .btn-sm { padding: 6px 12px; font-size: 11.5px; }
+
+    /* Module Tabs */
+    .module-tabs { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 145px; padding: 12px 14px; font-size: 13px; }
+    .tab-btn.inactive { background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%); color: #1e293b; text-shadow: none; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
 
     .toolbar {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.06);
       display: flex; flex-direction: column; gap: 12px;
     }
     .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .btn {
-      border: 1px solid #d1d5db; background: #fff; color: #1f2937;
-      padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s ease;
-    }
-    .btn:hover { background: #f3f4f6; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--maroon-mid); color: #fff; border-color: var(--maroon-dark); }
-    .btn-primary:hover { background: var(--maroon-dark); }
-    .btn-green { background: #15803d; color: #fff; border-color: #166534; }
-    .btn-green:hover { background: #166534; }
-    .btn-teal { background: #0f766e; color: #fff; border-color: #115e59; }
-    .btn-teal:hover { background: #115e59; }
-    .btn-blue { background: #1d4ed8; color: #fff; border-color: #1e40af; }
-    .btn-blue:hover { background: #1e40af; }
-    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .master-panel {
-      display: none; background: #f9fafb; border: 1px dashed #9ca3af; border-radius: 8px;
+      display: none; background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 12px;
       padding: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .master-panel.open { display: flex; }
 
-    .btn-action-lg {
-      padding: 10px 20px; font-size: 15px; font-weight: 800; letter-spacing: 0.3px;
-      border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-    }
-    .btn-share-highlight {
-      background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-      color: #fff; border: 2px solid #075e54; box-shadow: 0 4px 12px rgba(18, 140, 126, 0.38);
-    }
-    .btn-desktop-lg {
-      background: linear-gradient(135deg, #374151 0%, #111827 100%);
-      color: #fff; border: 2px solid #111827; box-shadow: 0 4px 12px rgba(17, 24, 39, 0.25);
-    }
-    .btn-master-toggle { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-weight: 700; }
-    .btn-master-toggle.active { background: #d97706; color: #fff; border-color: #b45309; }
-
     .sync-badge {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
-      padding: 4px 10px; border-radius: 999px; background: #e5e7eb; color: #374151;
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
+      padding: 6px 12px; border-radius: 999px; background: #e5e7eb; color: #374151;
     }
-    .sync-badge.live { background: #dcfce7; color: #166534; }
-    .sync-badge.loading { background: #fef9c3; color: #854d0e; }
-    .sync-badge.error { background: #fee2e2; color: #991b1b; }
-
-    .rank-badge {
-      background: #fef3c7; color: #92400e; padding: 2px 10px; border-radius: 999px;
-      font-weight: 800; border: 1px solid #f59e0b; cursor: pointer; font-size: 12px;
-    }
+    .sync-badge.live { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .sync-badge.loading { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .sync-badge.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
     .filter-bar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px;
-      padding-top: 8px; border-top: 1px dashed #e5e7eb;
+      padding-top: 10px; border-top: 1px dashed #cbd5e1;
     }
-    .filter-bar input[type="date"] { padding: 5px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+    .filter-bar input[type="date"] { padding: 6px 10px; border: 1.5px solid #cbd5e1; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
 
-    .report-card { background: #fff; border: 2px solid #111; border-radius: 4px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    /* Report Card */
+    .report-card { background: #fff; border: 2px solid #111; border-radius: 6px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
     .last-updated-bar {
-      background: #f9fafb; border-bottom: 1px solid #d1d5db; padding: 6px 12px;
-      font-size: 12px; font-weight: 600; color: #374151; display: flex; flex-wrap: wrap; gap: 8px;
+      background: #f9fafb; border-bottom: 1.5px solid #d1d5db; padding: 8px 14px;
+      font-size: 12px; font-weight: 700; color: #374151; display: flex; flex-wrap: wrap; gap: 10px;
       align-items: center; justify-content: space-between;
     }
+
+    /* Prominent State Rank Hero Badge */
+    .rank-hero-bar {
+      background: linear-gradient(90deg, #fffbeb 0%, #fef08a 50%, #fffbeb 100%);
+      border-bottom: 2px solid #b45309;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .rank-badge-big {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #ffe066 0%, #f59e0b 55%, #b45309 100%);
+      color: #fff;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 9px 26px;
+      border-radius: 999px;
+      border: 2.5px solid #78350f;
+      box-shadow: 0 5px 15px rgba(180,83,9,0.42), inset 0 2px 3px rgba(255,255,255,0.65);
+      text-shadow: 0 1px 3px rgba(69,26,3,0.65);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .rank-badge-big:hover { transform: scale(1.03); }
 
     .report-banner {
       background: linear-gradient(180deg, var(--maroon-light) 0%, var(--maroon-mid) 45%, var(--maroon-dark) 100%);
@@ -118,29 +163,46 @@
     body.dcb-theme .report-banner { background: linear-gradient(180deg, var(--dcb-light) 0%, var(--dcb-mid) 45%, var(--dcb-dark) 100%); }
     body.wcdcb-theme .report-banner { background: linear-gradient(180deg, var(--wcdcb-light) 0%, var(--wcdcb-mid) 45%, var(--wcdcb-dark) 100%); }
 
-    .report-banner .brand-left { position: absolute; left: 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; opacity: 0.92; }
-    .report-banner h1 { font-size: 20px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; text-align: center; }
+    .report-banner .brand-left { position: absolute; left: 14px; font-size: 12px; font-weight: 800; letter-spacing: 0.6px; opacity: 0.92; }
+    .report-banner h1 { font-size: 20px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; text-align: center; }
 
-    /* ULB Racers Card */
-    .racers-box {
-      border-top: 2px solid #111; background: #fffbeb; padding: 10px 12px;
+    /* ULB Racers Scrollable Box + Search */
+    .racers-box { border-top: 2px solid #111; background: #fffbeb; padding: 10px 12px; }
+    .racers-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px;
     }
-    .racers-title {
-      font-size: 12.5px; font-weight: 800; color: #92400e; margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center;
+    .racers-title { font-size: 12.5px; font-weight: 900; color: #92400e; }
+    .racers-search-wrap { display: flex; align-items: center; gap: 6px; }
+    .racers-search {
+      padding: 6px 12px; border: 1.5px solid #b45309; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; width: 185px; outline: none; background: #fff;
     }
-    .racers-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
-    .racers-table th { background: #78350f; color: #fff; border: 1px solid #451a03; padding: 5px 8px; text-align: center; }
-    .racers-table td { border: 1px solid #d1d5db; padding: 4px 8px; font-weight: 600; }
-    .racers-table tr.is-dmm { background: #fef08a; font-weight: 800; color: #7f1d1d; }
-    .racers-table tr.is-dmm td { border: 1.5px solid #b45309; font-weight: 800; }
+    .racers-search:focus { box-shadow: 0 0 0 3px rgba(245,158,11,0.3); }
 
+    .racers-table-wrap {
+      max-height: 295px; /* ~7 rows visible by default */
+      overflow-y: auto;
+      border: 1.5px solid #b45309;
+      background: #fff;
+    }
+    .racers-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+    .racers-table th {
+      position: sticky; top: 0; z-index: 2;
+      background: #78350f; color: #fff; border: 1px solid #451a03;
+      padding: 6px 8px; text-align: center; font-weight: 800;
+    }
+    .racers-table td { border: 1px solid #d1d5db; padding: 6px 8px; font-weight: 800; }
+    .racers-table tr.is-dmm { background: #fef08a; color: #7f1d1d; }
+    .racers-table tr.is-dmm td { border: 2px solid #b45309; font-weight: 900; }
+
+    /* Main Tables: ALL DIGITS BOLD */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 
     thead th {
       background: var(--maroon-mid); color: #fff; border: 1px solid #5c0000;
-      padding: 7px 6px; font-weight: 700; text-align: center; white-space: nowrap; user-select: none;
+      padding: 7px 6px; font-weight: 800; text-align: center; white-space: nowrap; user-select: none;
     }
     body.water-theme thead th { background: var(--water-mid); border-color: #003554; }
     body.dcb-theme thead th { background: var(--dcb-mid); border-color: #052e16; }
@@ -152,54 +214,56 @@
     body.wcdcb-theme thead tr.group-row th { background: var(--wcdcb-dark); }
 
     thead th.sortable { cursor: pointer; }
-    thead th.sortable:hover { filter: brightness(0.9); }
+    thead th.sortable:hover { filter: brightness(0.92); }
     .sort-arrow { font-size: 10px; margin-left: 3px; opacity: 0.85; }
 
-    tbody td { border: 1px solid #333; padding: 5px 6px; font-weight: 600; color: #111; }
-    tbody td.col-sno { text-align: center; width: 42px; background: #fff; }
-    tbody td.col-name { text-align: left; font-weight: 700; background: #fff; }
+    tbody td { border: 1px solid #333; padding: 5px 6px; font-weight: 800; color: #111; }
+    tbody td.col-sno { text-align: center; width: 42px; background: #fff; font-weight: 900; }
+    tbody td.col-name { text-align: left; font-weight: 800; background: #fff; }
     tbody td.col-name.clickable { cursor: pointer; }
     tbody td.col-name.clickable:hover { background: #eff6ff; text-decoration: underline; }
-    tbody td.col-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    tbody td.col-center { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tbody td.col-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; }
+    tbody td.col-center { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; }
 
     tfoot td {
       background: var(--maroon-dark); color: #fff; border: 1px solid #2b0000;
-      padding: 8px 6px; font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap;
+      padding: 8px 6px; font-weight: 900; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap;
     }
     body.water-theme tfoot td { background: var(--water-dark); border-color: #00263b; }
     body.dcb-theme tfoot td { background: var(--dcb-dark); border-color: #052e16; }
     body.wcdcb-theme tfoot td { background: var(--wcdcb-dark); border-color: #042f2e; }
     tfoot td.col-label { text-align: left; } tfoot td.col-num { text-align: right; } tfoot td.col-center { text-align: center; }
 
+    /* Modals */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
       z-index: 1000; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 10px; max-width: 520px; width: 100%; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.25); }
+    .modal { background: #fff; border-radius: 14px; max-width: 520px; width: 100%; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.3); }
     .modal.modal-wide { max-width: 780px; }
     .modal-header { background: var(--maroon-dark); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
     body.water-theme .modal-header { background: var(--water-dark); }
     body.dcb-theme .modal-header { background: var(--dcb-dark); }
     body.wcdcb-theme .modal-header { background: var(--wcdcb-dark); }
     .modal-header h2 { font-size: 16px; }
-    .modal-close { background: transparent; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+    .modal-close { background: transparent; border: none; color: #fff; font-size: 22px; cursor: pointer; }
     .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #374151; }
-    .form-group select, .form-group input { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 4px; color: #374151; }
+    .form-group select, .form-group input { width: 100%; padding: 8px 12px; border: 1.5px solid #d1d5db; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .graph-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
     .graph-controls .form-group { flex: 1; min-width: 140px; }
     .chart-wrap { position: relative; height: 320px; width: 100%; }
-    .modal-note { font-size: 12px; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 6px; }
-    .info-note { font-size: 12px; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px 10px; border-radius: 6px; }
-    .modal-footer { padding: 12px 16px; background: #f9fafb; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-note { font-size: 12px; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 8px; }
+    .info-note { font-size: 12px; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px 10px; border-radius: 8px; }
+    .modal-footer { padding: 12px 16px; background: #f9fafb; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 10px; }
 
     @media print {
       @page { size: A4 landscape; margin: 6mm; }
       body { background: #fff; padding: 0; min-width: auto !important; }
-      .toolbar, .module-tabs, .modal-backdrop { display: none !important; }
+      .toolbar, .module-tabs, .modal-backdrop, .racers-search-wrap { display: none !important; }
       .report-card { border: 1.5px solid #000; box-shadow: none; }
+      .racers-table-wrap { max-height: none; overflow: visible; }
       table { font-size: 10px; } tbody td, thead th { padding: 3px 4px; } tfoot td { padding: 4px 4px; font-size: 10.5px; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
@@ -207,57 +271,61 @@
 </head>
 <body>
   <div class="container">
+    <!-- Glossy Module Tabs -->
     <div class="module-tabs">
-      <button class="tab-btn active-pt" id="tabProperty" onclick="switchModule('property')">🏛️ Property Tax</button>
-      <button class="tab-btn" id="tabWater" onclick="switchModule('water')">💧 Water Charges</button>
-      <button class="tab-btn" id="tabDcb" onclick="switchModule('dcb')">📑 PT DCB Report</button>
-      <button class="tab-btn" id="tabWcDcb" onclick="switchModule('wcdcb')">🚰 WC DCB Report</button>
+      <button class="gloss-btn g-red tab-btn" id="tabProperty" onclick="switchModule('property')">🏛️ Property Tax</button>
+      <button class="gloss-btn inactive tab-btn" id="tabWater" onclick="switchModule('water')">💧 Water Charges</button>
+      <button class="gloss-btn inactive tab-btn" id="tabDcb" onclick="switchModule('dcb')">📑 PT DCB Report</button>
+      <button class="gloss-btn inactive tab-btn" id="tabWcDcb" onclick="switchModule('wcdcb')">🚰 WC DCB Report</button>
     </div>
 
     <div class="toolbar">
+      <!-- Primary Large Glossy Action Row -->
       <div class="toolbar-row">
         <div class="btn-group">
-          <button class="btn-action-lg btn-share-highlight" id="shareImgBtn" onclick="shareAsImage()">📲 Share Image</button>
-          <button class="btn-action-lg btn-desktop-lg" id="desktopModeBtn" onclick="toggleDesktopMode()">🖥️ Desktop Mode</button>
+          <button class="gloss-btn g-green btn-lg" id="shareImgBtn" onclick="shareAsImage()">📲 Share Image</button>
+          <button class="gloss-btn g-blue btn-lg" id="graphActionBtn" onclick="openGraphModal()">📊 Day-Wise Graph</button>
+          <button class="gloss-btn g-black btn-lg" id="desktopModeBtn" onclick="toggleDesktopMode()">🖥️ Desktop Mode</button>
         </div>
         <div class="btn-group">
           <span id="syncBadge" class="sync-badge">Checking live data...</span>
-          <button class="btn btn-sm" onclick="fetchLiveData(); fetchULBRank();">↻ Refresh</button>
-          <button class="btn btn-sm btn-primary" onclick="window.print()">PDF / Print</button>
-          <button class="btn btn-sm btn-master-toggle" id="masterModeBtn" onclick="toggleMasterMode()">🔐 Master Mode</button>
+          <button class="gloss-btn g-teal btn-md" onclick="fetchLiveData(); fetchULBRank();">↻ Refresh</button>
+          <button class="gloss-btn g-pink btn-md" onclick="window.print()">PDF / Print</button>
+          <button class="gloss-btn g-orange btn-md" id="masterModeBtn" onclick="toggleMasterMode()">🔐 Master Mode</button>
         </div>
       </div>
 
+      <!-- Master Upload Panel -->
       <div class="master-panel" id="masterPanel">
         <div class="btn-group" id="masterRegularBtns">
-          <button class="btn btn-primary" onclick="triggerFile('collections')">Upload Collection Report (CSV)</button>
-          <button class="btn btn-blue" onclick="triggerFile('balance')">Upload Balance CSV</button>
-          <button class="btn btn-green" onclick="triggerFile('master')">Update Weekly Master (CSV)</button>
+          <button class="gloss-btn g-purple btn-md" onclick="triggerFile('collections')">Upload Collection CSV</button>
+          <button class="gloss-btn g-royal btn-md" onclick="triggerFile('balance')">Upload Balance CSV</button>
+          <button class="gloss-btn g-green btn-md" onclick="triggerFile('master')">Update Weekly Master</button>
         </div>
         <div class="btn-group" id="masterDcbBtns" style="display:none;">
-          <button class="btn btn-green" onclick="triggerFile('dcb')">Upload PT DCB Report (CSV)</button>
+          <button class="gloss-btn g-green btn-md" onclick="triggerFile('dcb')">Upload PT DCB Report (CSV)</button>
         </div>
         <div class="btn-group" id="masterWcDcbBtns" style="display:none;">
-          <button class="btn btn-teal" onclick="triggerFile('wcdcb')">Upload WC DCB Report (CSV)</button>
+          <button class="gloss-btn g-teal btn-md" onclick="triggerFile('wcdcb')">Upload WC DCB Report (CSV)</button>
         </div>
-        <div style="font-size:12px; color:#6b7280;" id="templateLinks">
-          Templates:
-          <button class="btn btn-sm" onclick="downloadTemplate('collections')">Collection</button>
-          <button class="btn btn-sm" onclick="downloadTemplate('balance')">Balance</button>
-          <button class="btn btn-sm" onclick="downloadTemplate('master')">Master</button>
+        <div class="btn-group" id="templateLinks" style="font-size:12px; color:#374151; font-weight:700;">
+          <span>Templates:</span>
+          <button class="gloss-btn g-navy btn-sm" onclick="downloadTemplate('collections')">Collection</button>
+          <button class="gloss-btn g-navy btn-sm" onclick="downloadTemplate('balance')">Balance</button>
+          <button class="gloss-btn g-navy btn-sm" onclick="downloadTemplate('master')">Master</button>
         </div>
       </div>
 
+      <!-- Date Filter Row -->
       <div class="filter-bar" id="dateFilterBar">
         <strong>Date Range:</strong>
         <input type="date" id="fromDate" onchange="applyCustomDateRange()" />
         <span>to</span>
         <input type="date" id="toDate" onchange="applyCustomDateRange()" />
-        <button class="btn btn-sm" onclick="setPreset('today')">Today</button>
-        <button class="btn btn-sm" onclick="setPreset('week')">Last 7 Days</button>
-        <button class="btn btn-sm" onclick="setPreset('month')">This Month</button>
-        <button class="btn btn-sm" onclick="setPreset('all')">Full Year (All)</button>
-        <button class="btn btn-sm btn-blue" style="margin-left:auto;" onclick="openGraphModal()">📊 Day-Wise Graph</button>
+        <button class="gloss-btn g-blue btn-sm" onclick="setPreset('today')">Today</button>
+        <button class="gloss-btn g-teal btn-sm" onclick="setPreset('week')">Last 7 Days</button>
+        <button class="gloss-btn g-purple btn-sm" onclick="setPreset('month')">This Month</button>
+        <button class="gloss-btn g-orange btn-sm" onclick="setPreset('all')">Full Year (All)</button>
       </div>
     </div>
 
@@ -266,13 +334,19 @@
     <div class="report-card" id="reportCard">
       <div class="last-updated-bar">
         <span id="lastUpdatedText">Last Updated: Loading...</span>
-        <span id="ulbRankBadge" class="rank-badge" title="Click to show/hide racers" onclick="toggleRacersBox()">🏆 Rank: Loading...</span>
         <span id="rangeSummaryText">Showing: Today</span>
       </div>
+
+      <!-- Big Prominent State Rank Hero Bar (Property Tax ONLY) -->
+      <div class="rank-hero-bar" id="rankHeroBar">
+        <span id="ulbRankBadge" class="rank-badge-big" title="Click to show/hide racers" onclick="toggleRacersBox()">🏆 STATE RANK: Loading...</span>
+      </div>
+
       <div class="report-banner">
         <span class="brand-left">DHARMAVARAM</span>
         <h1 id="reportHeading">PROPERTY TAX COLLECTIONS</h1>
       </div>
+
       <div class="table-wrap">
         <table id="dataTable">
           <thead id="tableHead"></thead>
@@ -281,23 +355,31 @@
         </table>
       </div>
 
-      <!-- ULB Racers: 3 Above & 3 Below Dharmavaram (Property Tax Only) -->
+      <!-- Scrollable ALL ULBs Racers Table with Search Box (Property Tax ONLY) -->
       <div class="racers-box" id="racersBox" style="display:none;">
-        <div class="racers-title">
-          <span>🏁 LIVE ULB RANKING RACERS (3 ABOVE & 3 BELOW DHARMAVARAM)</span>
-          <span id="racersMeta" style="font-weight:600; color:#78350f;"></span>
+        <div class="racers-header">
+          <div>
+            <span class="racers-title">🏁 LIVE ULB RANKING (SCROLL TO VIEW ALL ULBs)</span>
+            <span id="racersMeta" style="font-size:12px; font-weight:700; color:#78350f; margin-left:8px;"></span>
+          </div>
+          <div class="racers-search-wrap">
+            <input type="text" id="ulbSearchInput" class="racers-search" placeholder="🔍 Search ULB name..." oninput="filterRacers()" />
+            <button class="gloss-btn g-orange btn-sm" onclick="jumpToDmm()">🎯 DMM</button>
+          </div>
         </div>
-        <table class="racers-table">
-          <thead>
-            <tr>
-              <th style="width:70px;">Rank</th>
-              <th style="text-align:left;">ULB Name</th>
-              <th style="width:120px;">Achievement %</th>
-              <th style="width:130px;">Gap vs DMM</th>
-            </tr>
-          </thead>
-          <tbody id="racersBody"></tbody>
-        </table>
+        <div class="racers-table-wrap" id="racersScrollWrap">
+          <table class="racers-table">
+            <thead>
+              <tr>
+                <th style="width:70px;">Rank</th>
+                <th style="text-align:left;">ULB Name</th>
+                <th style="width:120px;">Achievement %</th>
+                <th style="width:130px;">Gap vs DMM</th>
+              </tr>
+            </thead>
+            <tbody id="racersBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -318,11 +400,11 @@
           <label for="adminPin">Admin PIN *</label>
           <input type="password" id="adminPin" placeholder="Enter Admin PIN" />
         </div>
-        <div id="uploadStatus" style="font-size:12px; font-weight:600; color:#1d4ed8;"></div>
+        <div id="uploadStatus" style="font-size:12px; font-weight:700; color:#1d4ed8;"></div>
       </div>
       <div class="modal-footer">
-        <button class="btn" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-primary" id="confirmUploadBtn" onclick="confirmUpload()">Replace & Save to Google Sheets</button>
+        <button class="gloss-btn g-slate btn-md" onclick="closeModal()">Cancel</button>
+        <button class="gloss-btn g-green btn-md" id="confirmUploadBtn" onclick="confirmUpload()">Replace & Save</button>
       </div>
     </div>
   </div>
@@ -350,9 +432,11 @@
           </div>
         </div>
         <div class="chart-wrap"><canvas id="dayWiseChart"></canvas></div>
-        <div id="graphSummary" style="font-size:13px; font-weight:700; color:#374151; text-align:center;"></div>
+        <div id="graphSummary" style="font-size:13px; font-weight:800; color:#374151; text-align:center;"></div>
       </div>
-      <div class="modal-footer"><button class="btn" onclick="closeGraphModal()">Close</button></div>
+      <div class="modal-footer">
+        <button class="gloss-btn g-red btn-md" onclick="closeGraphModal()">Close</button>
+      </div>
     </div>
   </div>
 
@@ -374,6 +458,8 @@
     let masterRows = REFERENCE_BOUNDARIES.map(b => ({ boundary: b, total: 0, balance: 0 }));
     let collections = [];
     let dcbRows = [];
+    let allRankRows = [];
+    let dmmPctCache = 0;
     let lastUpdatedLabel = 'No data uploaded yet';
     let sortState = { key: 'receipts', dir: 'desc' };
     let dcbSortState = { key: 'pct', dir: 'desc' };
@@ -429,14 +515,14 @@
       masterModeOpen = !masterModeOpen;
       document.getElementById('masterPanel').classList.toggle('open', masterModeOpen);
       const btn = document.getElementById('masterModeBtn');
-      btn.classList.toggle('active', masterModeOpen);
-      btn.textContent = masterModeOpen ? '🔓 Hide Master Mode' : '🔐 Master Mode';
+      btn.textContent = masterModeOpen ? '🔓 Hide Master' : '🔐 Master Mode';
     }
 
     function toggleRacersBox() {
       if (currentModule !== 'property') return;
       const box = document.getElementById('racersBox');
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      if (box.style.display === 'block') jumpToDmm();
     }
 
     function setBadge(text, cls) {
@@ -445,37 +531,71 @@
       el.className = 'sync-badge ' + (cls || '');
     }
 
+    function renderRacersTable(rows) {
+      const body = document.getElementById('racersBody');
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:14px; color:#6b7280;">No matching ULB found.</td></tr>`;
+        return;
+      }
+      body.innerHTML = rows.map(n => {
+        const diff = (Number(n.pct) - dmmPctCache).toFixed(2);
+        const gapText = n.isDmm ? '—' : (diff > 0 ? `+${diff}% ahead` : `${diff}% behind`);
+        return `
+          <tr class="${n.isDmm ? 'is-dmm' : ''}">
+            <td style="text-align:center;">#${n.rank}</td>
+            <td style="text-align:left;">${n.name}${n.isDmm ? ' ⭐' : ''}</td>
+            <td style="text-align:center;">${Number(n.pct).toFixed(2)}%</td>
+            <td style="text-align:center;">${gapText}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function filterRacers() {
+      const q = document.getElementById('ulbSearchInput').value.trim().toLowerCase();
+      if (!q) {
+        renderRacersTable(allRankRows);
+        jumpToDmm();
+        return;
+      }
+      const filtered = allRankRows.filter(r => r.name.toLowerCase().includes(q) || String(r.rank).includes(q));
+      renderRacersTable(filtered);
+      document.getElementById('racersScrollWrap').scrollTop = 0;
+    }
+
+    function jumpToDmm() {
+      document.getElementById('ulbSearchInput').value = '';
+      renderRacersTable(allRankRows);
+      setTimeout(() => {
+        const wrap = document.getElementById('racersScrollWrap');
+        const dmmRow = document.querySelector('#racersBody tr.is-dmm');
+        if (wrap && dmmRow) {
+          wrap.scrollTop = dmmRow.offsetTop - (wrap.clientHeight / 2) + (dmmRow.clientHeight / 2);
+        }
+      }, 60);
+    }
+
     async function fetchULBRank() {
       const badge = document.getElementById('ulbRankBadge');
       const box = document.getElementById('racersBox');
-      const body = document.getElementById('racersBody');
       const meta = document.getElementById('racersMeta');
       try {
         const res = await fetch(`${API_URL}?module=rank`, { method: 'GET', cache: 'no-store' });
         const json = await res.json();
         if (json.status === 'ok' && json.rank) {
-          const dmmPct = Number(json.achievementPct) || 0;
-          badge.textContent = `🏆 State Rank: #${json.rank} / ${json.totalULBs} (${dmmPct.toFixed(2)}%)`;
+          dmmPctCache = Number(json.achievementPct) || 0;
+          badge.textContent = `🏆 STATE RANK: #${json.rank} / ${json.totalULBs} (${dmmPctCache.toFixed(2)}%)`;
           meta.textContent = `Total ULBs: ${json.totalULBs}`;
           if (Array.isArray(json.neighbors) && json.neighbors.length > 0) {
-            body.innerHTML = json.neighbors.map(n => {
-              const diff = (Number(n.pct) - dmmPct).toFixed(2);
-              const gapText = n.isDmm ? '—' : (diff > 0 ? `+${diff}% ahead` : `${diff}% behind`);
-              return `
-                <tr class="${n.isDmm ? 'is-dmm' : ''}">
-                  <td style="text-align:center;">#${n.rank}</td>
-                  <td style="text-align:left;">${n.name}${n.isDmm ? ' ⭐' : ''}</td>
-                  <td style="text-align:center;">${Number(n.pct).toFixed(2)}%</td>
-                  <td style="text-align:center;">${gapText}</td>
-                </tr>`;
-            }).join('');
+            allRankRows = json.neighbors;
+            renderRacersTable(allRankRows);
             box.style.display = (currentModule === 'property') ? 'block' : 'none';
+            if (currentModule === 'property') jumpToDmm();
           }
         } else {
-          badge.textContent = '🏆 State Rank: Unavailable';
+          badge.textContent = '🏆 STATE RANK: Unavailable';
         }
       } catch (e) {
-        badge.textContent = '🏆 State Rank: Offline';
+        badge.textContent = '🏆 STATE RANK: Offline';
       }
     }
 
@@ -486,20 +606,22 @@
       document.body.classList.toggle('dcb-theme', isDcb);
       document.body.classList.toggle('wcdcb-theme', isWcDcb);
 
-      document.getElementById('tabProperty').className = 'tab-btn' + (mod === 'property' ? ' active-pt' : '');
-      document.getElementById('tabWater').className = 'tab-btn' + (isWater ? ' active-wc' : '');
-      document.getElementById('tabDcb').className = 'tab-btn' + (isDcb ? ' active-dcb' : '');
-      document.getElementById('tabWcDcb').className = 'tab-btn' + (isWcDcb ? ' active-wcdcb' : '');
+      document.getElementById('tabProperty').className = 'gloss-btn tab-btn ' + (mod === 'property' ? 'g-red' : 'inactive');
+      document.getElementById('tabWater').className    = 'gloss-btn tab-btn ' + (isWater ? 'g-blue' : 'inactive');
+      document.getElementById('tabDcb').className      = 'gloss-btn tab-btn ' + (isDcb ? 'g-green' : 'inactive');
+      document.getElementById('tabWcDcb').className    = 'gloss-btn tab-btn ' + (isWcDcb ? 'g-teal' : 'inactive');
 
       document.getElementById('masterRegularBtns').style.display = isAnyDcb ? 'none' : 'flex';
-      document.getElementById('templateLinks').style.display = isAnyDcb ? 'none' : 'block';
+      document.getElementById('templateLinks').style.display = isAnyDcb ? 'none' : 'flex';
       document.getElementById('masterDcbBtns').style.display = isDcb ? 'flex' : 'none';
       document.getElementById('masterWcDcbBtns').style.display = isWcDcb ? 'flex' : 'none';
       document.getElementById('dateFilterBar').style.display = isAnyDcb ? 'none' : 'flex';
+      document.getElementById('graphActionBtn').style.display = isAnyDcb ? 'none' : 'inline-flex';
 
-      // Show State Rank badge & Racers table ONLY on Property Tax tab
-      document.getElementById('ulbRankBadge').style.display = (mod === 'property') ? 'inline-block' : 'none';
-      document.getElementById('racersBox').style.display = (mod === 'property' && document.getElementById('racersBody').innerHTML.trim() !== '') ? 'block' : 'none';
+      // Show State Rank hero badge & Racers table ONLY on Property Tax tab
+      document.getElementById('rankHeroBar').style.display = (mod === 'property') ? 'flex' : 'none';
+      document.getElementById('racersBox').style.display = (mod === 'property' && allRankRows.length > 0) ? 'block' : 'none';
+      if (mod === 'property' && allRankRows.length > 0) jumpToDmm();
 
       const titles = {
         property: ['PROPERTY TAX COLLECTIONS', 'Property Tax'],
@@ -688,14 +810,14 @@
             <td class="col-center">${fmtNum(r.assessments)}</td>
             <td class="col-num">${fmtNum(Math.round(r.arrDemand))}</td>
             <td class="col-num">${fmtNum(Math.round(r.curDemand))}</td>
-            <td class="col-num" style="font-weight:800;">${fmtNum(Math.round(r.totDemand))}</td>
+            <td class="col-num">${fmtNum(Math.round(r.totDemand))}</td>
             <td class="col-num">${fmtNum(Math.round(r.arrColl))}</td>
             <td class="col-num">${fmtNum(Math.round(r.curColl))}</td>
-            <td class="col-num" style="font-weight:800;">${fmtNum(Math.round(r.totColl))}</td>
+            <td class="col-num">${fmtNum(Math.round(r.totColl))}</td>
             <td class="col-num">${fmtNum(Math.round(r.arrBal))}</td>
             <td class="col-num">${fmtNum(Math.round(r.curBal))}</td>
-            <td class="col-num" style="font-weight:800;">${fmtNum(Math.round(r.totBal))}</td>
-            <td class="col-center" style="font-weight:800; background:${getHeatColor(r.pct, pMin, pMax, false)}">${fmtPct(r.pct)}</td>
+            <td class="col-num">${fmtNum(Math.round(r.totBal))}</td>
+            <td class="col-center" style="background:${getHeatColor(r.pct, pMin, pMax, false)}">${fmtPct(r.pct)}</td>
           </tr>`;
       }).join('');
 
