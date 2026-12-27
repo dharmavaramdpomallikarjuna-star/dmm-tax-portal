@@ -67,7 +67,7 @@
     .gloss-btn:active { transform: translateY(1px) scale(0.98); filter: brightness(0.96); }
     .gloss-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
-    /* Color Themes matching uploaded glossy set */
+    /* Color Themes */
     .g-blue   { background: linear-gradient(180deg, #33b5ff 0%, #0077ff 50%, #0044cc 100%); box-shadow: 0 6px 14px rgba(0,110,255,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
     .g-pink   { background: linear-gradient(180deg, #ff5ea8 0%, #e60067 50%, #990044 100%); box-shadow: 0 6px 14px rgba(230,0,103,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
     .g-green  { background: linear-gradient(180deg, #35d058 0%, #0a9e24 50%, #065f14 100%); box-shadow: 0 6px 14px rgba(10,158,36,0.42), inset 0 -3px 6px rgba(0,0,0,0.28); }
@@ -126,9 +126,10 @@
       align-items: center; justify-content: space-between;
     }
 
-    /* Prominent State Rank Hero Badge */
+    /* Prominent State Rank Hero Badge (Solid fallback + dark text for html2canvas) */
     .rank-hero-bar {
-      background: linear-gradient(90deg, #fffbeb 0%, #fef08a 50%, #fffbeb 100%);
+      background-color: #fef9c3;
+      background-image: linear-gradient(90deg, #fffbeb 0%, #fef08a 50%, #fffbeb 100%);
       border-bottom: 2px solid #b45309;
       padding: 10px 16px;
       display: flex;
@@ -140,16 +141,16 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: linear-gradient(180deg, #ffe066 0%, #f59e0b 55%, #b45309 100%);
-      color: #fff;
+      background-color: #f59e0b;
+      background-image: linear-gradient(180deg, #ffe066 0%, #f59e0b 55%, #d97706 100%);
+      color: #451a03;
       font-size: 19px;
       font-weight: 900;
       letter-spacing: 0.5px;
       padding: 9px 26px;
       border-radius: 999px;
       border: 2.5px solid #78350f;
-      box-shadow: 0 5px 15px rgba(180,83,9,0.42), inset 0 2px 3px rgba(255,255,255,0.65);
-      text-shadow: 0 1px 3px rgba(69,26,3,0.65);
+      box-shadow: 0 5px 15px rgba(180,83,9,0.35);
       cursor: pointer;
       transition: transform 0.12s ease;
     }
@@ -181,7 +182,7 @@
     .racers-search:focus { box-shadow: 0 0 0 3px rgba(245,158,11,0.3); }
 
     .racers-table-wrap {
-      max-height: 295px; /* ~7 rows visible by default */
+      max-height: 295px;
       overflow-y: auto;
       border: 1.5px solid #b45309;
       background: #fff;
@@ -901,18 +902,81 @@
     }
 
     async function shareAsImage() {
-      const btn = document.getElementById('shareImgBtn'), card = document.getElementById('reportCard'), orig = btn.textContent;
-      btn.disabled = true; btn.textContent = 'Generating...';
+      const btn = document.getElementById('shareImgBtn');
+      const card = document.getElementById('reportCard');
+      const orig = btn.textContent;
+      const isPropWithRacers = (currentModule === 'property' && allRankRows.length > 0);
+      const racersWrap = document.getElementById('racersScrollWrap');
+      const searchWrap = document.querySelector('.racers-search-wrap');
+      const badge = document.getElementById('ulbRankBadge');
+
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+
+      let savedMaxHeight = '';
+      let savedOverflow = '';
+      let savedBadgeBg = '';
+      let savedBadgeImg = '';
+
+      if (isPropWithRacers) {
+        if (searchWrap) searchWrap.style.display = 'none';
+        savedMaxHeight = racersWrap.style.maxHeight;
+        savedOverflow = racersWrap.style.overflowY;
+        racersWrap.style.maxHeight = 'none';
+        racersWrap.style.overflowY = 'visible';
+
+        const dmmIdx = allRankRows.findIndex(x => x.isDmm);
+        if (dmmIdx >= 0) {
+          const start = Math.max(0, dmmIdx - 3);
+          const end = Math.min(allRankRows.length, dmmIdx + 4);
+          renderRacersTable(allRankRows.slice(start, end));
+        }
+      }
+
+      if (badge) {
+        savedBadgeBg = badge.style.backgroundColor;
+        savedBadgeImg = badge.style.backgroundImage;
+        badge.style.backgroundImage = 'none';
+        badge.style.backgroundColor = '#fde047';
+        badge.style.color = '#451a03';
+      }
+
       try {
-        const canvas = await html2canvas(card, { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: Math.max(card.scrollWidth, (currentModule === 'dcb' || currentModule === 'wcdcb') ? 1180 : 960) });
+        const canvas = await html2canvas(card, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          windowWidth: Math.max(card.scrollWidth, (currentModule === 'dcb' || currentModule === 'wcdcb') ? 1180 : 960)
+        });
         const fileName = `DMM_${currentModule.toUpperCase()}_${getTodayISO()}.png`;
         canvas.toBlob(async blob => {
           const file = new File([blob], fileName, { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: `Dharmavaram ${currentModule.toUpperCase()}`, files: [file] });
-          else { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url); }
-          btn.disabled = false; btn.textContent = orig;
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: `Dharmavaram ${currentModule.toUpperCase()}`, files: [file] });
+          } else {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = fileName; a.click();
+            URL.revokeObjectURL(url);
+          }
         }, 'image/png');
-      } catch (err) { btn.disabled = false; btn.textContent = orig; }
+      } catch (err) {
+        console.warn('Share image error:', err);
+      } finally {
+        if (badge) {
+          badge.style.backgroundImage = savedBadgeImg;
+          badge.style.backgroundColor = savedBadgeBg;
+        }
+        if (isPropWithRacers) {
+          if (searchWrap) searchWrap.style.display = 'flex';
+          racersWrap.style.maxHeight = savedMaxHeight || '295px';
+          racersWrap.style.overflowY = savedOverflow || 'auto';
+          renderRacersTable(allRankRows);
+          jumpToDmm();
+        }
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
     }
 
     function parseCSV(text) {
