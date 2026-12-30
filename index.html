@@ -570,7 +570,14 @@
       </div>
     </div>
   </div>
-
+  <!-- Full-Screen Loading / Upload Popup -->
+  <div class="loader-backdrop" id="loaderOverlay">
+    <div class="loader-card">
+      <div class="loader-spinner"></div>
+      <div class="loader-title" id="loaderTitle">Please wait...</div>
+      <div class="loader-sub" id="loaderSub">Synchronising live data</div>
+    </div>
+  </div>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyuBkzKyrUjFH5t-q3aHFkEZN9q788FABGb9ZIIzcbxXz5a-BZjSi7cB3vuXGyWVy_Pvg/exec';
 
@@ -857,9 +864,40 @@
       fetchLiveData();
     }
 
-    async function fetchLiveData() {
+        async function fetchLiveData() {
       const mod = currentModule;
       setBadge('Syncing...', 'loading');
+      showLoader('Please wait...', `Syncing ${mod === 'water' ? 'Water Charges' : mod === 'dcb' ? 'PT DCB' : mod === 'wcdcb' ? 'WC DCB' : 'Property Tax'} data`);
+      try {
+        const res = await fetch(`${API_URL}?module=${mod}`, { method: 'GET', cache: 'no-store' });
+        const json = await res.json();
+        if (json.status === 'ok' && mod === currentModule) {
+          if (mod === 'dcb' || mod === 'wcdcb') {
+            dcbRows = Array.isArray(json.dcb) ? json.dcb : [];
+            lastUpdatedLabel = json.lastUpdated || 'No DCB data uploaded yet';
+            setBadge(`Live • ${mod === 'wcdcb' ? 'WC DCB' : 'PT DCB'} Synced`, 'live');
+          } else {
+            masterRows = (Array.isArray(json.master) && json.master.length > 0)
+              ? json.master.map(m => ({ boundary: String(m.boundary).trim(), total: Number(m.total) || 0, balance: Number(m.balance) || 0 }))
+              : REFERENCE_BOUNDARIES.map(b => ({ boundary: b, total: 0, balance: 0 }));
+            collections = Array.isArray(json.collections)
+              ? json.collections.map(c => ({ date: normalizeDate(c.date), boundary: String(c.boundary).trim(), amount: Number(c.amount) || 0 }))
+              : [];
+            lastUpdatedLabel = json.lastUpdated || 'No data uploaded yet';
+            setBadge(`Live • ${mod === 'water' ? 'Water' : 'Property'} Synced`, 'live');
+          }
+          renderTable();
+          return;
+        }
+        throw new Error(json.message || 'Sync error');
+      } catch (err) {
+        console.warn('Live fetch failed:', err);
+        setBadge('Offline / Fallback', 'error');
+        renderTable();
+      } finally {
+        hideLoader();
+      }
+    }
       try {
         const res = await fetch(`${API_URL}?module=${mod}`, { method: 'GET', cache: 'no-store' });
         const json = await res.json();
@@ -1361,7 +1399,7 @@
 
       btn.disabled = true; statusEl.style.color = '#c4b5fd';
       statusEl.textContent = `Uploading ${payloadRows.length} rows to Google Sheets...`;
-
+      showLoader('Uploading in process...', `Saving ${payloadRows.length} rows to Google Sheets`);
       try {
         const res = await fetch(API_URL, {
           method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1380,9 +1418,10 @@
       } catch (err) {
         statusEl.style.color = '#fca5a5';
         statusEl.textContent = 'Network error: ' + err.message;
-      } finally { btn.disabled = false; }
-    }
-
+            } finally {
+        btn.disabled = false;
+        hideLoader(true);
+      }
     function downloadTemplate(type) {
       let csv = '';
       if (type === 'collections') csv = 'Payment Date,Sachivalayam,Amount Paid\n' + getTodayISO() + ',SIVANAGAR,4500\n';
