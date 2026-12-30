@@ -6,11 +6,333 @@
   <title>Dharmavaram Municipality - Tax & DCB Portal</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  369316
+  <style>
+    :root {
+      --bg-deep: #070310;
+      --bg-mid: #140726;
+      --card-bg: rgba(20, 10, 36, 0.86);
+      --card-border: rgba(192, 132, 252, 0.32);
+      --neon-purple: #a855f7;
+      --neon-pink: #d946ef;
+      --neon-gold: #f59e0b;
+      --neon-teal: #2dd4bf;
+      --text-main: #f8fafc;
+      --text-muted: #c4b5fd;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(168, 85, 247, 0.28), transparent 40%),
+        radial-gradient(circle at 88% 20%, rgba(217, 70, 239, 0.22), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.12), transparent 42%),
+        linear-gradient(160deg, #05020b 0%, #110621 50%, #090314 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      padding: 14px;
+      min-height: 100vh;
+    }
+    body.desktop-mode { min-width: 1180px; overflow-x: auto; }
+    body.desktop-mode .container { max-width: 1180px; width: 1180px; }
+    body.desktop-mode table { font-size: 13px; }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    /* ================= NEON GLASS PILL BUTTONS ================= */
+    .gloss-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(192, 132, 252, 0.55);
+      background: rgba(24, 12, 44, 0.85);
+      color: #f8fafc;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+      user-select: none;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+    }
+    .gloss-btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
+    .gloss-btn:active { transform: translateY(1px) scale(0.98); }
+    .gloss-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* Color Accents */
+    .g-red    { background: linear-gradient(135deg, rgba(168,85,247,0.45), rgba(217,70,239,0.35)); border-color: #e879f9; box-shadow: 0 0 16px rgba(217,70,239,0.4); }
+    .g-blue   { background: linear-gradient(135deg, rgba(59,130,246,0.35), rgba(147,51,234,0.35)); border-color: #818cf8; box-shadow: 0 0 14px rgba(129,140,248,0.35); }
+    .g-green  { background: linear-gradient(135deg, rgba(16,185,129,0.35), rgba(5,150,105,0.4)); border-color: #34d399; box-shadow: 0 0 14px rgba(52,211,153,0.35); }
+    .g-teal   { background: linear-gradient(135deg, rgba(45,212,191,0.3), rgba(14,116,144,0.4)); border-color: #2dd4bf; box-shadow: 0 0 14px rgba(45,212,191,0.3); }
+    .g-purple { background: linear-gradient(135deg, rgba(147,51,234,0.5), rgba(88,28,135,0.65)); border-color: #c084fc; box-shadow: 0 0 16px rgba(168,85,247,0.42); }
+    .g-royal  { background: linear-gradient(135deg, rgba(79,70,229,0.5), rgba(49,46,129,0.65)); border-color: #818cf8; box-shadow: 0 0 14px rgba(99,102,241,0.35); }
+    .g-navy   { background: rgba(15, 7, 30, 0.9); border-color: rgba(192,132,252,0.35); }
+    .g-black  { background: rgba(10, 5, 20, 0.95); border-color: rgba(255,255,255,0.28); }
+    .g-orange { background: linear-gradient(135deg, rgba(245,158,11,0.4), rgba(180,83,9,0.45)); border-color: #fbbf24; box-shadow: 0 0 14px rgba(245,158,11,0.35); }
+    .g-pink   { background: linear-gradient(135deg, rgba(217,70,239,0.4), rgba(134,25,143,0.5)); border-color: #f0abfc; box-shadow: 0 0 14px rgba(217,70,239,0.35); }
+    .g-slate  { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); color: #e2e8f0; }
+
+    /* Sizes */
+    .btn-lg { padding: 11px 22px; font-size: 13.5px; min-height: 44px; }
+    .btn-md { padding: 8px 16px; font-size: 12px; }
+    .btn-sm { padding: 6px 12px; font-size: 11px; }
+
+    /* Inline Call Button right next to Boundary Name */
+    .boundary-cell-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+    }
+    .row-call-btn {
+      background: linear-gradient(135deg, rgba(16,185,129,0.35), rgba(5,150,105,0.55));
+      color: #ecfdf5;
+      border: 1px solid #34d399;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(52,211,153,0.28);
+    }
+    .row-call-btn:hover { filter: brightness(1.15); transform: scale(1.04); }
+
+    /* Module Tabs */
+    .module-tabs { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 145px; padding: 12px 14px; font-size: 13px; }
+    .tab-btn.inactive {
+      background: rgba(20, 10, 36, 0.65);
+      border-color: rgba(192, 132, 252, 0.22);
+      color: var(--text-muted);
+      box-shadow: none;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .master-panel {
+      display: none;
+      background: rgba(10, 5, 20, 0.65);
+      border: 1px dashed rgba(192, 132, 252, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .master-panel.open { display: flex; }
+
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .sync-badge.live { background: rgba(16,185,129,0.2); color: #6ee7b7; border-color: #34d399; }
+    .sync-badge.loading { background: rgba(245,158,11,0.2); color: #fde68a; border-color: #fbbf24; }
+    .sync-badge.error { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: #f87171; }
+
+    .filter-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px;
+      padding-top: 10px; border-top: 1px dashed rgba(192, 132, 252, 0.25); color: var(--text-muted);
+    }
+    .filter-bar input[type="date"] {
+      padding: 6px 10px; border: 1px solid rgba(192, 132, 252, 0.4); border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: #0e061d; color: #f8fafc;
+      color-scheme: dark;
+    }
+
+    /* Report Card */
+    .report-card {
+      background: #120822;
+      border: 1.5px solid rgba(192, 132, 252, 0.42);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.6), 0 0 24px rgba(168, 85, 247, 0.16);
+    }
+    .last-updated-bar {
+      background: rgba(8, 4, 18, 0.92);
+      border-bottom: 1px solid rgba(192, 132, 252, 0.25);
+      padding: 8px 14px;
+      font-size: 12px; font-weight: 700; color: var(--text-muted);
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+
+    /* Prominent State Rank Hero Bar */
+    .rank-hero-bar {
+      background-color: #1e0b36;
+      background-image: linear-gradient(90deg, #160729 0%, #2d1052 50%, #160729 100%);
+      border-bottom: 1.5px solid rgba(245, 158, 11, 0.5);
+      padding: 12px 16px;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .rank-badge-big {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background-color: #f59e0b;
+      background-image: linear-gradient(180deg, #fde047 0%, #f59e0b 60%, #d97706 100%);
+      color: #270e02;
+      font-size: 19px; font-weight: 900; letter-spacing: 0.5px;
+      padding: 9px 26px; border-radius: 999px;
+      border: 2px solid #fef08a;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.45);
+      cursor: pointer; transition: transform 0.12s ease;
+    }
+    .rank-badge-big:hover { transform: scale(1.03); }
+
+    .report-banner {
+      background: linear-gradient(90deg, #240b42 0%, #4c1d95 50%, #240b42 100%);
+      color: #fff; padding: 14px 16px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      border-bottom: 1.5px solid rgba(217, 70, 239, 0.4);
+    }
+    body.water-theme .report-banner { background: linear-gradient(90deg, #0b1c42 0%, #1d4ed8 50%, #0b1c42 100%); }
+    body.dcb-theme .report-banner   { background: linear-gradient(90deg, #08291e 0%, #047857 50%, #08291e 100%); }
+    body.wcdcb-theme .report-banner { background: linear-gradient(90deg, #082c2c 0%, #0f766e 50%, #082c2c 100%); }
+
+    .report-banner .brand-left { position: absolute; left: 14px; font-size: 11.5px; font-weight: 800; letter-spacing: 1px; color: #e9d5ff; }
+    .report-banner h1 { font-size: 20px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; text-align: center; text-shadow: 0 0 12px rgba(217,70,239,0.55); }
+
+    /* ULB Racers Scrollable Box + Search */
+    .racers-box {
+      border-top: 1.5px solid rgba(245, 158, 11, 0.4);
+      background: #120822;
+      padding: 12px;
+    }
+    .racers-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .racers-title { font-size: 12.5px; font-weight: 900; color: #fbbf24; letter-spacing: 0.4px; }
+    .racers-search-wrap { display: flex; align-items: center; gap: 6px; }
+    .racers-search {
+      padding: 6px 12px; border: 1.5px solid rgba(245, 158, 11, 0.6); border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; width: 185px; outline: none;
+      background: #090314; color: #fff;
+    }
+    .racers-search::placeholder { color: #94a3b8; }
+    .racers-table-wrap {
+      max-height: 295px; overflow-y: auto;
+      border: 1px solid rgba(192, 132, 252, 0.35); border-radius: 8px; background: #0e061d;
+    }
+    .racers-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #0e061d; color: #f8fafc; }
+    .racers-table th {
+      position: sticky; top: 0; z-index: 2;
+      background: #2e1065; color: #fde68a; border: 1px solid rgba(192, 132, 252, 0.25);
+      padding: 6px 8px; text-align: center; font-weight: 800;
+    }
+    .racers-table td { border: 1px solid rgba(192, 132, 252, 0.16); padding: 6px 8px; font-weight: 800; color: #f8fafc; }
+    .racers-table tr.is-dmm { background: #f59e0b; color: #1e0b02; }
+    .racers-table tr.is-dmm td { border: 1.5px solid #fef08a; font-weight: 900; color: #1e0b02; }
+
+    /* Main Tables: Dark Mode High Contrast + Bold Digits */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+    thead th {
+      background: #240c42; color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.22);
+      padding: 7px 6px; font-weight: 800; text-align: center; white-space: nowrap; user-select: none;
+    }
+    body.water-theme thead th { background: #0f2454; }
+    body.dcb-theme thead th   { background: #093326; }
+    body.wcdcb-theme thead th { background: #0c3535; }
+
+    thead tr.group-row th { background: #16062b; font-size: 13px; letter-spacing: 0.4px; color: #fbbf24; }
+    thead th.sortable { cursor: pointer; }
+    thead th.sortable:hover { background: #3b146b; }
+    .sort-arrow { font-size: 10px; margin-left: 3px; opacity: 0.85; }
+
+    tbody td { border: 1px solid rgba(192, 132, 252, 0.18); padding: 5px 6px; font-weight: 800; color: #111827; }
+    tbody td.col-sno  { text-align: center; width: 42px; background: #160a2b; color: #e9d5ff; font-weight: 900; }
+    tbody td.col-name { text-align: left; font-weight: 800; background: #160a2b; color: #f8fafc; }
+    tbody td.col-name .name-text { cursor: pointer; }
+    tbody td.col-name .name-text:hover { color: #fbbf24; text-decoration: underline; }
+    tbody td.col-num  { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; background: #1a0d33; color: #f8fafc; }
+    tbody td.col-center { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; background: #1a0d33; color: #f8fafc; }
+
+    /* Keep heatmap cells high-contrast dark text so they stay readable */
+    tbody td[style*="background:rgb"] { color: #0f172a !important; }
+
+    tfoot td {
+      background: linear-gradient(90deg, #1b0736 0%, #3b0764 50%, #1b0736 100%);
+      color: #fde047; border: 1px solid rgba(192, 132, 252, 0.35);
+      padding: 9px 6px; font-weight: 900; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    tfoot td.col-label { text-align: left; } tfoot td.col-num { text-align: right; } tfoot td.col-center { text-align: center; }
+
+    /* Modals & Floating Contact Plate */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(4, 1, 10, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 1000; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #140826; color: #f8fafc;
+      border: 1.5px solid rgba(192, 132, 252, 0.45);
+      border-radius: 16px; max-width: 520px; width: 100%; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75), 0 0 30px rgba(168,85,247,0.22);
+    }
+    .modal.modal-wide { max-width: 780px; }
+    .modal.modal-contact { max-width: 390px; }
+    .modal-header {
+      background: linear-gradient(90deg, #240b42, #4c1d95);
+      color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.3);
+    }
+    .modal-header h2 { font-size: 16px; letter-spacing: 0.4px; }
+    .modal-close { background: transparent; border: none; color: #e9d5ff; font-size: 22px; cursor: pointer; }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 4px; color: #c4b5fd; }
+    .form-group select, .form-group input {
+      width: 100%; padding: 8px 12px; border: 1.5px solid rgba(192, 132, 252, 0.35);
+      border-radius: 8px; font-size: 13px; font-weight: 600;
+      background: #0a0414; color: #fff; color-scheme: dark;
+    }
+    .graph-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .graph-controls .form-group { flex: 1; min-width: 140px; }
+    .chart-wrap { position: relative; height: 320px; width: 100%; background: #0c0518; border-radius: 10px; padding: 8px; }
+    .modal-note { font-size: 12px; color: #fca5a5; background: rgba(239,68,68,0.12); border: 1px solid rgba(248,113,113,0.4); padding: 8px 10px; border-radius: 8px; }
+    .info-note  { font-size: 12px; color: #6ee7b7; background: rgba(16,185,129,0.12); border: 1px solid rgba(52,211,153,0.4); padding: 8px 10px; border-radius: 8px; }
+    .modal-footer { padding: 12px 16px; background: #0e051c; border-top: 1px solid rgba(192, 132, 252, 0.2); display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Contact Card Styling */
+    .contact-profile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 6px 0 2px; }
+    .contact-avatar { width: 96px; height: 96px; background: #fff; border-radius: 50%; padding: 2px; box-shadow: 0 0 18px rgba(192,132,252,0.5); }
+    .contact-name { font-size: 18px; font-weight: 900; color: #f8fafc; margin-top: 4px; }
+    .contact-desig { font-size: 12.5px; font-weight: 800; color: #c4b5fd; }
+    .contact-status { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
+    .status-regular  { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1.5px solid #34d399; }
+    .status-incharge { background: rgba(245,158,11,0.2); color: #fde68a; border: 1.5px solid #fbbf24; }
+    .contact-phone { font-size: 16px; font-weight: 900; color: #fbbf24; letter-spacing: 0.6px; margin-top: 2px; }
+    .contact-actions { display: flex; gap: 10px; width: 100%; margin-top: 8px; }
+    .contact-actions .gloss-btn { flex: 1; padding: 11px 10px; font-size: 13px; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 6mm; }
+      body { background: #fff !important; color: #000 !important; padding: 0; min-width: auto !important; }
+      .toolbar, .module-tabs, .modal-backdrop, .racers-search-wrap, .row-call-btn { display: none !important; }
+      .report-card { border: 1.5px solid #000; box-shadow: none; background: #fff; }
+      .racers-table-wrap { max-height: none; overflow: visible; }
+      table { font-size: 10px; } tbody td, thead th { padding: 3px 4px; } tfoot td { padding: 4px 4px; font-size: 10.5px; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
 </head>
 <body>
   <div class="container">
-    <!-- Glossy Module Tabs -->
+    <!-- Neon Glass Module Tabs -->
     <div class="module-tabs">
       <button class="gloss-btn g-red tab-btn" id="tabProperty" onclick="switchModule('property')">🏛️ Property Tax</button>
       <button class="gloss-btn inactive tab-btn" id="tabWater" onclick="switchModule('water')">💧 Water Charges</button>
@@ -19,7 +341,7 @@
     </div>
 
     <div class="toolbar">
-      <!-- Primary Large Glossy Action Row -->
+      <!-- Primary Large Action Row -->
       <div class="toolbar-row">
         <div class="btn-group">
           <button class="gloss-btn g-green btn-lg" id="shareImgBtn" onclick="shareAsImage()">📲 Share Image</button>
@@ -47,7 +369,7 @@
         <div class="btn-group" id="masterWcDcbBtns" style="display:none;">
           <button class="gloss-btn g-teal btn-md" onclick="triggerFile('wcdcb')">Upload WC DCB Report (CSV)</button>
         </div>
-        <div class="btn-group" id="templateLinks" style="font-size:12px; color:#374151; font-weight:700;">
+        <div class="btn-group" id="templateLinks" style="font-size:12px; color:#c4b5fd; font-weight:700;">
           <span>Templates:</span>
           <button class="gloss-btn g-navy btn-sm" onclick="downloadTemplate('collections')">Collection</button>
           <button class="gloss-btn g-navy btn-sm" onclick="downloadTemplate('balance')">Balance</button>
@@ -99,7 +421,7 @@
         <div class="racers-header">
           <div>
             <span class="racers-title">🏁 LIVE ULB RANKING (SCROLL TO VIEW ALL ULBs)</span>
-            <span id="racersMeta" style="font-size:12px; font-weight:700; color:#78350f; margin-left:8px;"></span>
+            <span id="racersMeta" style="font-size:12px; font-weight:700; color:#fde68a; margin-left:8px;"></span>
           </div>
           <div class="racers-search-wrap">
             <input type="text" id="ulbSearchInput" class="racers-search" placeholder="🔍 Search ULB name..." oninput="filterRacers()" />
@@ -162,7 +484,7 @@
           <label for="adminPin">Admin PIN *</label>
           <input type="password" id="adminPin" placeholder="Enter Admin PIN" />
         </div>
-        <div id="uploadStatus" style="font-size:12px; font-weight:700; color:#1d4ed8;"></div>
+        <div id="uploadStatus" style="font-size:12px; font-weight:700; color:#c4b5fd;"></div>
       </div>
       <div class="modal-footer">
         <button class="gloss-btn g-slate btn-md" onclick="closeModal()">Cancel</button>
@@ -194,7 +516,7 @@
           </div>
         </div>
         <div class="chart-wrap"><canvas id="dayWiseChart"></canvas></div>
-        <div id="graphSummary" style="font-size:13px; font-weight:800; color:#374151; text-align:center;"></div>
+        <div id="graphSummary" style="font-size:13px; font-weight:800; color:#e9d5ff; text-align:center;"></div>
       </div>
       <div class="modal-footer">
         <button class="gloss-btn g-red btn-md" onclick="closeGraphModal()">Close</button>
@@ -223,7 +545,7 @@
       "SIVANAGAR": { name: "SANKARA REDDY GORLA", gender: "MALE", phone: "9491866193", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
       "TEACHARSCOLONY": { name: "NALLAPAREDDY MANDALA", gender: "MALE", phone: "6301681062", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
       "BALAJINAGAR": { name: "BHASKAR K", gender: "MALE", phone: "9676712273", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
-      "BATTAALAPALLIROAD": { name: "MOHAN REDDY M", gender: "MALE", phone: "8121911910", designation: "WARD ADMINISTRATIVE SECRETARY", status: "INCHARGE" },
+      "BATTAALAPALLIROAD": { name: "MOHAN REDDY M", gender: "MALE", phone: "8121911910", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
       "BOYASTREET": { name: "KARIMUN P", gender: "FEMALE", phone: "9164490250", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
       "BRAHMINSTREET": { name: "BALAJI CHINTHA", gender: "MALE", phone: "9494931304", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
       "DURGANAGAR-01": { name: "DINESH KUMAR BAVULA", gender: "MALE", phone: "6300787448", designation: "WARD ADMINISTRATIVE SECRETARY", status: "REGULAR" },
@@ -248,9 +570,9 @@
       "YADAVASTREET": { name: "BALAJI CHINTHA", gender: "MALE", phone: "9494931304", designation: "WARD ADMINISTRATIVE SECRETARY", status: "INCHARGE" }
     };
 
-    // Inline Gender Silhouette Logos (matching reference image)
+    // Inline Gender Silhouette Logos
     const MALE_AVATAR_SVG = `
-      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="96" height="96">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="92" height="92">
         <circle cx="60" cy="60" r="56" fill="#fff" stroke="#000" stroke-width="5"/>
         <path d="M22 98 C24 80, 38 74, 48 72 L53 66 L67 66 L72 72 C82 74, 96 80, 98 98 A54 54 0 0 1 22 98 Z" fill="#000"/>
         <polygon points="50,70 60,82 70,70 66,65 54,65" fill="#fff"/>
@@ -260,7 +582,7 @@
       </svg>`;
 
     const FEMALE_AVATAR_SVG = `
-      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="96" height="96">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="92" height="92">
         <circle cx="60" cy="60" r="56" fill="#fff" stroke="#000" stroke-width="5"/>
         <path d="M35 48 C35 20, 50 15, 60 15 C70 15, 85 20, 85 48 L88 76 L32 76 Z" fill="#000"/>
         <path d="M22 98 C24 80, 38 74, 48 72 L72 72 C82 74, 96 80, 98 98 A54 54 0 0 1 22 98 Z" fill="#000"/>
@@ -388,7 +710,7 @@
     function renderRacersTable(rows) {
       const body = document.getElementById('racersBody');
       if (!rows.length) {
-        body.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:14px; color:#6b7280;">No matching ULB found.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:14px; color:#94a3b8;">No matching ULB found.</td></tr>`;
         return;
       }
       body.innerHTML = rows.map(n => {
@@ -646,7 +968,7 @@
 
       if (dcbRows.length === 0) {
         document.getElementById('reportBody').innerHTML = `
-          <tr><td colspan="13" class="col-center" style="padding:20px; color:#6b7280;">
+          <tr><td colspan="13" class="col-center" style="padding:20px; color:#c4b5fd;">
             No ${isWc ? 'WC' : 'PT'} DCB data uploaded yet. Enable <strong>Master Mode</strong> and upload the CSV.
           </td></tr>`;
         document.getElementById('tableFoot').innerHTML = '';
@@ -757,8 +1079,26 @@
       if (dayWiseChartInstance) dayWiseChartInstance.destroy();
       dayWiseChartInstance = new Chart(ctx, {
         type: 'bar',
-        data: { labels, datasets: [{ label: 'Receipts Count', data: values, backgroundColor: currentModule === 'water' ? 'rgba(0,119,182,0.85)' : 'rgba(125,0,0,0.85)', borderRadius: 4 }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        data: {
+          labels,
+          datasets: [{
+            label: 'Receipts Count',
+            data: values,
+            backgroundColor: currentModule === 'water' ? 'rgba(56,189,248,0.85)' : 'rgba(168,85,247,0.85)',
+            borderColor: currentModule === 'water' ? '#7dd3fc' : '#e879f9',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#e9d5ff' } } },
+          scales: {
+            x: { ticks: { color: '#c4b5fd' }, grid: { color: 'rgba(192,132,252,0.12)' } },
+            y: { beginAtZero: true, ticks: { precision: 0, color: '#c4b5fd' }, grid: { color: 'rgba(192,132,252,0.12)' } }
+          }
+        }
       });
     }
 
@@ -798,13 +1138,13 @@
         savedBadgeImg = badge.style.backgroundImage;
         badge.style.backgroundImage = 'none';
         badge.style.backgroundColor = '#fde047';
-        badge.style.color = '#451a03';
+        badge.style.color = '#270e02';
       }
 
       try {
         const canvas = await html2canvas(card, {
           scale: 2,
-          backgroundColor: '#ffffff',
+          backgroundColor: '#120822',
           useCORS: true,
           windowWidth: Math.max(card.scrollWidth, (currentModule === 'dcb' || currentModule === 'wcdcb') ? 1180 : 960)
         });
@@ -922,7 +1262,7 @@
       const pin = document.getElementById('adminPin').value.trim();
       const statusEl = document.getElementById('uploadStatus');
       const btn = document.getElementById('confirmUploadBtn');
-      if (!pin) { statusEl.style.color = '#991b1b'; statusEl.textContent = 'Please enter the Admin PIN.'; return; }
+      if (!pin) { statusEl.style.color = '#fca5a5'; statusEl.textContent = 'Please enter the Admin PIN.'; return; }
 
       const { mode, rows, rawRows } = pendingUpload;
       let payloadRows = [];
@@ -972,7 +1312,7 @@
         payloadRows = rows.filter(r => r[bCol]).map(r => ({ boundary: String(r[bCol]).trim(), total: toNum(r[tCol]) }));
       }
 
-      btn.disabled = true; statusEl.style.color = '#1d4ed8';
+      btn.disabled = true; statusEl.style.color = '#c4b5fd';
       statusEl.textContent = `Uploading ${payloadRows.length} rows to Google Sheets...`;
 
       try {
@@ -982,16 +1322,16 @@
         });
         const json = await res.json();
         if (json.status === 'ok') {
-          statusEl.style.color = '#166534';
+          statusEl.style.color = '#6ee7b7';
           statusEl.textContent = `Success! Replaced previous data (${payloadRows.length} rows).`;
           await fetchLiveData();
           setTimeout(() => closeModal(), 600);
         } else {
-          statusEl.style.color = '#991b1b';
+          statusEl.style.color = '#fca5a5';
           statusEl.textContent = 'Error: ' + (json.message || 'Upload failed');
         }
       } catch (err) {
-        statusEl.style.color = '#991b1b';
+        statusEl.style.color = '#fca5a5';
         statusEl.textContent = 'Network error: ' + err.message;
       } finally { btn.disabled = false; }
     }
