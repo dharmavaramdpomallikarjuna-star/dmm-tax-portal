@@ -989,9 +989,9 @@
             </td>
             <td class="col-center">${fmtNum(row.total)}</td>
             <td class="col-center">${fmtNum(row.collected)}</td>
-            <td class="col-center" style="background:${getHeatColor(row.balance, bMin, bMax, true)}">${fmtNum(row.balance)}</td>
-            <td class="col-center" style="background:${getHeatColor(row.receipts, rMin, rMax, false)}">${fmtNum(row.receipts)}</td>
-            <td class="col-num" style="background:${getHeatColor(row.amount, aMin, aMax, false)}">${fmtCur(row.amount)}</td>
+            <td class="col-center" style="background:${getHeatColor(row.balance, bMin, bMax, true)}; color:#000000;">${fmtNum(row.balance)}</td>
+            <td class="col-center" style="background:${getHeatColor(row.receipts, rMin, rMax, false)}; color:#000000;">${fmtNum(row.receipts)}</td>
+            <td class="col-num" style="background:${getHeatColor(row.amount, aMin, aMax, false)}; color:#000000;">${fmtCur(row.amount)}</td>
           </tr>`;
       }).join('');
 
@@ -1068,7 +1068,7 @@
             <td class="col-num">${fmtNum(Math.round(r.arrBal))}</td>
             <td class="col-num">${fmtNum(Math.round(r.curBal))}</td>
             <td class="col-num">${fmtNum(Math.round(r.totBal))}</td>
-            <td class="col-center" style="background:${getHeatColor(r.pct, pMin, pMax, false)}">${fmtPct(r.pct)}</td>
+            <td class="col-center" style="background:${getHeatColor(r.pct, pMin, pMax, false)}; color:#000000;">${fmtPct(r.pct)}</td>
           </tr>`;
       }).join('');
 
