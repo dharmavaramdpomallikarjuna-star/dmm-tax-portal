@@ -234,7 +234,7 @@
     .racers-table tr.is-dmm { background: #f59e0b; color: #1e0b02; }
     .racers-table tr.is-dmm td { border: 1.5px solid #fef08a; font-weight: 900; color: #1e0b02; }
 
-    /* Main Tables: Dark Mode High Contrast + Bold Digits */
+    /* Main Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 
@@ -258,7 +258,7 @@
     tbody td.col-name .name-text:hover { color: #fbbf24; text-decoration: underline; }
     tbody td.col-num  { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; background: #1a0d33; color: #f8fafc; }
     tbody td.col-center { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; background: #1a0d33; color: #f8fafc; }
-    tbody td[style*="background:rgb"] { color: #0f172a !important; }
+    tbody td[style*="background:rgb"] { color: #000000 !important; }
 
     tfoot td {
       background: linear-gradient(90deg, #1b0736 0%, #3b0764 50%, #1b0736 100%);
@@ -347,21 +347,9 @@
       border-radius: 50%;
       animation: dmmSpin 0.85s linear infinite;
     }
-    .loader-title {
-      font-size: 17px;
-      font-weight: 900;
-      color: #fde047;
-      letter-spacing: 0.4px;
-      margin-bottom: 4px;
-    }
-    .loader-sub {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #c4b5fd;
-    }
-    @keyframes dmmSpin {
-      to { transform: rotate(360deg); }
-    }
+    .loader-title { font-size: 17px; font-weight: 900; color: #fde047; letter-spacing: 0.4px; margin-bottom: 4px; }
+    .loader-sub { font-size: 12.5px; font-weight: 700; color: #c4b5fd; }
+    @keyframes dmmSpin { to { transform: rotate(360deg); } }
 
     @media print {
       @page { size: A4 landscape; margin: 6mm; }
@@ -393,7 +381,7 @@
         </div>
         <div class="btn-group">
           <span id="syncBadge" class="sync-badge">Checking live data...</span>
-          <button class="gloss-btn g-teal btn-md" onclick="fetchLiveData(); fetchULBRank();">↻ Refresh</button>
+          <button class="gloss-btn g-teal btn-md" onclick="fetchLiveData(); fetchULBRank(currentModule === 'water' ? 'water' : 'property');">↻ Refresh</button>
           <button class="gloss-btn g-pink btn-md" onclick="window.print()">PDF / Print</button>
           <button class="gloss-btn g-orange btn-md" id="masterModeBtn" onclick="toggleMasterMode()">🔐 Master Mode</button>
         </div>
@@ -439,7 +427,7 @@
         <span id="rangeSummaryText">Showing: Today</span>
       </div>
 
-      <!-- Big Prominent State Rank Hero Bar (Property Tax ONLY) -->
+      <!-- Big Prominent State Rank Hero Bar (Property Tax & Water Charges) -->
       <div class="rank-hero-bar" id="rankHeroBar">
         <span id="ulbRankBadge" class="rank-badge-big" title="Click to show/hide racers" onclick="toggleRacersBox()">🏆 STATE RANK: Loading...</span>
       </div>
@@ -457,11 +445,11 @@
         </table>
       </div>
 
-      <!-- Scrollable ALL ULBs Racers Table with Search Box (Property Tax ONLY) -->
+      <!-- Scrollable ALL ULBs Racers Table with Search Box (Property Tax & Water Charges) -->
       <div class="racers-box" id="racersBox" style="display:none;">
         <div class="racers-header">
           <div>
-            <span class="racers-title">🏁 LIVE ULB RANKING (SCROLL TO VIEW ALL ULBs)</span>
+            <span class="racers-title" id="racersTitleText">🏁 LIVE ULB RANKING (SCROLL TO VIEW ALL ULBs)</span>
             <span id="racersMeta" style="font-size:12px; font-weight:700; color:#fde68a; margin-left:8px;"></span>
           </div>
           <div class="racers-search-wrap">
@@ -656,6 +644,10 @@
     let dcbRows = [];
     let allRankRows = [];
     let dmmPctCache = 0;
+    let rankCache = {
+      property: { rank: null, totalULBs: 0, pct: 0, rows: [] },
+      water:    { rank: null, totalULBs: 0, pct: 0, rows: [] }
+    };
     let lastUpdatedLabel = 'No data uploaded yet';
     let sortState = { key: 'receipts', dir: 'desc' };
     let dcbSortState = { key: 'pct', dir: 'desc' };
@@ -758,7 +750,7 @@
     }
 
     function toggleRacersBox() {
-      if (currentModule !== 'property') return;
+      if (currentModule !== 'property' && currentModule !== 'water') return;
       const box = document.getElementById('racersBox');
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
       if (box.style.display === 'block') jumpToDmm();
@@ -813,28 +805,62 @@
       }, 60);
     }
 
-    async function fetchULBRank() {
-      const badge = document.getElementById('ulbRankBadge');
+    function applyRankUI(mod) {
+      const heroBar = document.getElementById('rankHeroBar');
       const box = document.getElementById('racersBox');
+      const badge = document.getElementById('ulbRankBadge');
       const meta = document.getElementById('racersMeta');
+      const titleEl = document.getElementById('racersTitleText');
+
+      if (mod !== 'property' && mod !== 'water') {
+        heroBar.style.display = 'none';
+        box.style.display = 'none';
+        return;
+      }
+
+      heroBar.style.display = 'flex';
+      const data = rankCache[mod];
+      const label = mod === 'water' ? 'WATER STATE RANK' : 'STATE RANK';
+      titleEl.textContent = mod === 'water'
+        ? '🏁 LIVE WATER CHARGES ULB RANKING (SCROLL TO VIEW ALL)'
+        : '🏁 LIVE ULB RANKING (SCROLL TO VIEW ALL ULBs)';
+
+      if (data && data.rank) {
+        dmmPctCache = data.pct;
+        allRankRows = data.rows;
+        badge.textContent = `🏆 ${label}: #${data.rank} / ${data.totalULBs} (${data.pct.toFixed(2)}%)`;
+        meta.textContent = `Total ULBs: ${data.totalULBs}`;
+        renderRacersTable(allRankRows);
+        box.style.display = 'block';
+        jumpToDmm();
+      } else {
+        allRankRows = [];
+        badge.textContent = `🏆 ${label}: Loading...`;
+        box.style.display = 'none';
+      }
+    }
+
+    async function fetchULBRank(targetMod = null) {
+      const mod = targetMod || (currentModule === 'water' ? 'water' : 'property');
+      const apiMod = mod === 'water' ? 'wc_rank' : 'rank';
       try {
-        const res = await fetch(`${API_URL}?module=rank`, { method: 'GET', cache: 'no-store' });
+        const res = await fetch(`${API_URL}?module=${apiMod}`, { method: 'GET', cache: 'no-store' });
         const json = await res.json();
         if (json.status === 'ok' && json.rank) {
-          dmmPctCache = Number(json.achievementPct) || 0;
-          badge.textContent = `🏆 STATE RANK: #${json.rank} / ${json.totalULBs} (${dmmPctCache.toFixed(2)}%)`;
-          meta.textContent = `Total ULBs: ${json.totalULBs}`;
-          if (Array.isArray(json.neighbors) && json.neighbors.length > 0) {
-            allRankRows = json.neighbors;
-            renderRacersTable(allRankRows);
-            box.style.display = (currentModule === 'property') ? 'block' : 'none';
-            if (currentModule === 'property') jumpToDmm();
-          }
-        } else {
-          badge.textContent = '🏆 STATE RANK: Unavailable';
+          rankCache[mod] = {
+            rank: json.rank,
+            totalULBs: json.totalULBs,
+            pct: Number(json.achievementPct) || 0,
+            rows: Array.isArray(json.neighbors) ? json.neighbors : []
+          };
+          if (currentModule === mod) applyRankUI(mod);
+        } else if (currentModule === mod) {
+          document.getElementById('ulbRankBadge').textContent = `🏆 ${mod === 'water' ? 'WATER STATE RANK' : 'STATE RANK'}: Unavailable`;
         }
       } catch (e) {
-        badge.textContent = '🏆 STATE RANK: Offline';
+        if (currentModule === mod) {
+          document.getElementById('ulbRankBadge').textContent = `🏆 ${mod === 'water' ? 'WATER STATE RANK' : 'STATE RANK'}: Offline`;
+        }
       }
     }
 
@@ -857,9 +883,10 @@
       document.getElementById('dateFilterBar').style.display = isAnyDcb ? 'none' : 'flex';
       document.getElementById('graphActionBtn').style.display = isAnyDcb ? 'none' : 'inline-flex';
 
-      document.getElementById('rankHeroBar').style.display = (mod === 'property') ? 'flex' : 'none';
-      document.getElementById('racersBox').style.display = (mod === 'property' && allRankRows.length > 0) ? 'block' : 'none';
-      if (mod === 'property' && allRankRows.length > 0) jumpToDmm();
+      applyRankUI(mod);
+      if ((mod === 'property' || mod === 'water') && !rankCache[mod].rank) {
+        fetchULBRank(mod);
+      }
 
       const titles = {
         property: ['PROPERTY TAX COLLECTIONS', 'Property Tax'],
@@ -929,7 +956,7 @@
       else renderRegularTable();
     }
 
-        function renderRegularTable() {
+    function renderRegularTable() {
       const groupMain = currentModule === 'water' ? 'Connections' : 'Assessments';
       document.getElementById('tableHead').innerHTML = `
         <tr class="group-row">
@@ -1015,6 +1042,7 @@
       document.getElementById('lastUpdatedText').textContent = 'Last Updated: ' + lastUpdatedLabel;
       document.getElementById('rangeSummaryText').textContent = 'Period: ' + dateFilter.label;
     }
+
     function renderDcbTable() {
       const isWc = currentModule === 'wcdcb';
       const countColLabel = isWc ? 'Conns' : 'Asmts';
@@ -1182,7 +1210,7 @@
       const btn = document.getElementById('shareImgBtn');
       const card = document.getElementById('reportCard');
       const orig = btn.textContent;
-      const isPropWithRacers = (currentModule === 'property' && allRankRows.length > 0);
+      const isWithRacers = ((currentModule === 'property' || currentModule === 'water') && allRankRows.length > 0);
       const racersWrap = document.getElementById('racersScrollWrap');
       const searchWrap = document.querySelector('.racers-search-wrap');
       const badge = document.getElementById('ulbRankBadge');
@@ -1194,7 +1222,7 @@
 
       let savedMaxHeight = '', savedOverflow = '', savedBadgeBg = '', savedBadgeImg = '';
 
-      if (isPropWithRacers) {
+      if (isWithRacers) {
         if (searchWrap) searchWrap.style.display = 'none';
         savedMaxHeight = racersWrap.style.maxHeight;
         savedOverflow = racersWrap.style.overflowY;
@@ -1244,7 +1272,7 @@
           badge.style.backgroundImage = savedBadgeImg;
           badge.style.backgroundColor = savedBadgeBg;
         }
-        if (isPropWithRacers) {
+        if (isWithRacers) {
           if (searchWrap) searchWrap.style.display = 'flex';
           racersWrap.style.maxHeight = savedMaxHeight || '295px';
           racersWrap.style.overflowY = savedOverflow || 'auto';
@@ -1428,7 +1456,8 @@
 
     setPreset('today');
     fetchLiveData();
-    fetchULBRank();
+    fetchULBRank('property');
+    fetchULBRank('water');
   </script>
 </body>
 </html>
