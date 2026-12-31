@@ -840,9 +840,39 @@
       }
     }
 
-    async function fetchULBRank(targetMod = null) {
+       async function fetchULBRank(targetMod = null) {
       const mod = targetMod || (currentModule === 'water' ? 'water' : 'property');
       const apiMod = mod === 'water' ? 'wc_rank' : 'rank';
+
+      // Helper to sort & save WC records in browser
+      const saveWcRecords = (records) => {
+        const sorted = records
+          .map(item => ({
+            name: String(item.ulbName || '').trim(),
+            pct: parseFloat(item.performance) || 0
+          }))
+          .filter(x => x.name)
+          .sort((a, b) => b.pct - a.pct)
+          .map((item, i) => ({
+            rank: i + 1,
+            name: item.name,
+            pct: item.pct,
+            isDmm: item.name.toUpperCase().includes('DHARMAVARAM')
+          }));
+        const idx = sorted.findIndex(x => x.isDmm);
+        if (idx >= 0) {
+          rankCache.water = {
+            rank: sorted[idx].rank,
+            totalULBs: sorted.length,
+            pct: sorted[idx].pct,
+            rows: sorted
+          };
+          if (currentModule === 'water') applyRankUI('water');
+          return true;
+        }
+        return false;
+      };
+
       try {
         const res = await fetch(`${API_URL}?module=${apiMod}`, { method: 'GET', cache: 'no-store' });
         const json = await res.json();
@@ -854,15 +884,40 @@
             rows: Array.isArray(json.neighbors) ? json.neighbors : []
           };
           if (currentModule === mod) applyRankUI(mod);
-        } else if (currentModule === mod) {
-          document.getElementById('ulbRankBadge').textContent = `🏆 ${mod === 'water' ? 'WATER STATE RANK' : 'STATE RANK'}: Unavailable`;
+          return;
         }
       } catch (e) {
-        if (currentModule === mod) {
-          document.getElementById('ulbRankBadge').textContent = `🏆 ${mod === 'water' ? 'WATER STATE RANK' : 'STATE RANK'}: Offline`;
+        console.warn('Primary rank fetch failed:', e);
+      }
+
+      // Fallback for Water Charges: fetch directly via browser proxy if Google Script IP is blocked
+      if (mod === 'water') {
+        const target = 'https://propertytaxdashboard.allvy.com/apis/api/wc/collections';
+        const urls = [
+          target,
+          'https://corsproxy.io/?' + encodeURIComponent(target),
+          'https://api.allorigins.win/raw?url=' + encodeURIComponent(target)
+        ];
+        for (const u of urls) {
+          try {
+            const r = await fetch(u, { cache: 'no-store' });
+            const text = await r.text();
+            if (text.trim().startsWith('{')) {
+              const raw = JSON.parse(text);
+              if (raw.responseDetails && saveWcRecords(raw.responseDetails)) return;
+            }
+          } catch (err) {
+            // try next fallback
+          }
         }
       }
+
+      if (currentModule === mod) {
+        document.getElementById('ulbRankBadge').textContent =
+          `🏆 ${mod === 'water' ? 'WATER STATE RANK' : 'STATE RANK'}: Unavailable`;
+      }
     }
+
 
     function switchModule(mod) {
       currentModule = mod;
