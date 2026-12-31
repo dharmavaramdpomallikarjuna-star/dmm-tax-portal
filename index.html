@@ -1397,9 +1397,9 @@
       } else if (mode === 'collections') {
         document.getElementById('modalTitle').textContent = 'Upload Collection Report (CSV)';
         box.innerHTML =
-          buildSelect('colBoundary', 'Secretariat / Boundary Column *', headers, ['secretariat', 'sachivalayam', 'boundary', 'ward']) +
-          buildSelect('colDate', 'Payment / Receipt Date Column *', headers, ['date', 'receipt date', 'payment']) +
-          buildSelect('colAmount', 'Amount Paid Column *', headers, ['amount', 'total', 'paid', 'collection']);
+          buildSelect('colBoundary', 'Secretariat / Boundary Column *', headers, ['secretariat ward', 'sachivalayam', 'boundary', 'ward']) +
+          buildSelect('colDate', 'Payment / Receipt Date Column *', headers, ['receipt date', 'payment date', 'date']) +
+          buildSelect('colAmount', 'Amount Paid Column *', headers, ['total collection', 'amount', 'paid', 'collection']);
       } else if (mode === 'balance') {
         const itemLabel = currentModule === 'water' ? 'Balance Connection' : 'Balance Assessment';
         document.getElementById('modalTitle').textContent = `Upload ${itemLabel}s (CSV)`;
