@@ -929,19 +929,20 @@
       else renderRegularTable();
     }
 
-    function renderRegularTable() {
+        function renderRegularTable() {
       const groupMain = currentModule === 'water' ? 'Connections' : 'Assessments';
       document.getElementById('tableHead').innerHTML = `
         <tr class="group-row">
           <th rowspan="2" class="sortable" onclick="sortBy('sno')">S. No <span class="sort-arrow">${sortState.key==='sno'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
           <th rowspan="2" class="sortable" onclick="sortBy('boundary')" style="text-align:left;">Boundary Name <span class="sort-arrow">${sortState.key==='boundary'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
-          <th colspan="3">${groupMain}</th>
+          <th colspan="4">${groupMain}</th>
           <th colspan="2">${dateFilter.label}</th>
         </tr>
         <tr>
           <th class="sortable" onclick="sortBy('total')">Total <span class="sort-arrow">${sortState.key==='total'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
           <th class="sortable" onclick="sortBy('collected')">Collected <span class="sort-arrow">${sortState.key==='collected'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
           <th class="sortable" onclick="sortBy('balance')">Balance <span class="sort-arrow">${sortState.key==='balance'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
+          <th class="sortable" onclick="sortBy('pct')">% <span class="sort-arrow">${sortState.key==='pct'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
           <th class="sortable" onclick="sortBy('receipts')">Receipts <span class="sort-arrow">${sortState.key==='receipts'?(sortState.dir==='asc'?'▲':'▼'):'▼'}</span></th>
           <th class="sortable" onclick="sortBy('amount')">Amount <span class="sort-arrow">${sortState.key==='amount'?(sortState.dir==='asc'?'▲':'▼'):'▲'}</span></th>
         </tr>
@@ -958,15 +959,19 @@
 
       const data = masterRows.map(m => {
         const a = agg[norm(m.boundary)] || { receipts: 0, amount: 0 };
-        const collected = Math.max(0, (Number(m.total) || 0) - (Number(m.balance) || 0));
-        return { boundary: m.boundary, total: Number(m.total) || 0, collected, balance: Number(m.balance) || 0, receipts: a.receipts, amount: Math.round(a.amount) };
+        const total = Number(m.total) || 0;
+        const balance = Number(m.balance) || 0;
+        const collected = Math.max(0, total - balance);
+        const pct = total > 0 ? (collected / total) * 100 : 0;
+        return { boundary: m.boundary, total, collected, balance, pct, receipts: a.receipts, amount: Math.round(a.amount) };
       });
 
       const mult = sortState.dir === 'asc' ? 1 : -1;
       data.sort((a, b) => sortState.key === 'boundary' ? a.boundary.localeCompare(b.boundary) * mult : (sortState.key === 'sno' ? 0 : ((a[sortState.key] || 0) - (b[sortState.key] || 0)) * mult));
 
-      const balances = data.map(d => d.balance), receipts = data.map(d => d.receipts), amounts = data.map(d => d.amount);
+      const balances = data.map(d => d.balance), pcts = data.map(d => d.pct), receipts = data.map(d => d.receipts), amounts = data.map(d => d.amount);
       const bMin = Math.min(...balances), bMax = Math.max(...balances);
+      const pMin = Math.min(...pcts), pMax = Math.max(...pcts);
       const rMin = Math.min(...receipts), rMax = Math.max(...receipts);
       const aMin = Math.min(...amounts), aMax = Math.max(...amounts);
 
@@ -990,22 +995,26 @@
             <td class="col-center">${fmtNum(row.total)}</td>
             <td class="col-center">${fmtNum(row.collected)}</td>
             <td class="col-center" style="background:${getHeatColor(row.balance, bMin, bMax, true)}; color:#000000;">${fmtNum(row.balance)}</td>
+            <td class="col-center" style="background:${getHeatColor(row.pct, pMin, pMax, false)}; color:#000000;">${fmtPct(row.pct)}</td>
             <td class="col-center" style="background:${getHeatColor(row.receipts, rMin, rMax, false)}; color:#000000;">${fmtNum(row.receipts)}</td>
             <td class="col-num" style="background:${getHeatColor(row.amount, aMin, aMax, false)}; color:#000000;">${fmtCur(row.amount)}</td>
           </tr>`;
       }).join('');
 
+      const tPct = tTotal > 0 ? (tColl / tTotal) * 100 : 0;
       document.getElementById('tableFoot').innerHTML = `
         <tr>
           <td colspan="2" class="col-label">Total</td>
-          <td class="col-center">${fmtNum(tTotal)}</td><td class="col-center">${fmtNum(tColl)}</td>
-          <td class="col-center">${fmtNum(tBal)}</td><td class="col-center">${fmtNum(tRec)}</td>
+          <td class="col-center">${fmtNum(tTotal)}</td>
+          <td class="col-center">${fmtNum(tColl)}</td>
+          <td class="col-center">${fmtNum(tBal)}</td>
+          <td class="col-center">${fmtPct(tPct)}</td>
+          <td class="col-center">${fmtNum(tRec)}</td>
           <td class="col-num">${fmtCur(tAmt)}</td>
         </tr>`;
       document.getElementById('lastUpdatedText').textContent = 'Last Updated: ' + lastUpdatedLabel;
       document.getElementById('rangeSummaryText').textContent = 'Period: ' + dateFilter.label;
     }
-
     function renderDcbTable() {
       const isWc = currentModule === 'wcdcb';
       const countColLabel = isWc ? 'Conns' : 'Asmts';
