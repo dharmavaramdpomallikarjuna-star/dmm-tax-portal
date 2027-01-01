@@ -445,7 +445,7 @@
         </table>
       </div>
 
-      <!-- Scrollable ALL ULBs Racers Table with Search Box (Property Tax & Water Charges) -->
+      <!-- Scrollable ALL ULBs Racers Table with Search Box -->
       <div class="racers-box" id="racersBox" style="display:none;">
         <div class="racers-header">
           <div>
@@ -505,8 +505,8 @@
         <button class="modal-close" onclick="closeModal()">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="modal-note">
-          ⚠️ Every upload <strong>completely replaces</strong> the previous file for <strong id="modalModuleLabel">Property Tax</strong> in Google Sheets.
+        <div class="modal-note" id="modalNoteText">
+          ℹ️ Uploading Collection CSV <strong>merges</strong> with existing data and removes duplicates by <strong>Receipt Number</strong>.
         </div>
         <div id="mappingFields"></div>
         <div class="form-group">
@@ -517,7 +517,7 @@
       </div>
       <div class="modal-footer">
         <button class="gloss-btn g-slate btn-md" onclick="closeModal()">Cancel</button>
-        <button class="gloss-btn g-green btn-md" id="confirmUploadBtn" onclick="confirmUpload()">Replace & Save</button>
+        <button class="gloss-btn g-green btn-md" id="confirmUploadBtn" onclick="confirmUpload()">Merge & Save</button>
       </div>
     </div>
   </div>
@@ -840,39 +840,9 @@
       }
     }
 
-       async function fetchULBRank(targetMod = null) {
+    async function fetchULBRank(targetMod = null) {
       const mod = targetMod || (currentModule === 'water' ? 'water' : 'property');
       const apiMod = mod === 'water' ? 'wc_rank' : 'rank';
-
-      // Helper to sort & save WC records in browser
-      const saveWcRecords = (records) => {
-        const sorted = records
-          .map(item => ({
-            name: String(item.ulbName || '').trim(),
-            pct: parseFloat(item.performance) || 0
-          }))
-          .filter(x => x.name)
-          .sort((a, b) => b.pct - a.pct)
-          .map((item, i) => ({
-            rank: i + 1,
-            name: item.name,
-            pct: item.pct,
-            isDmm: item.name.toUpperCase().includes('DHARMAVARAM')
-          }));
-        const idx = sorted.findIndex(x => x.isDmm);
-        if (idx >= 0) {
-          rankCache.water = {
-            rank: sorted[idx].rank,
-            totalULBs: sorted.length,
-            pct: sorted[idx].pct,
-            rows: sorted
-          };
-          if (currentModule === 'water') applyRankUI('water');
-          return true;
-        }
-        return false;
-      };
-
       try {
         const res = await fetch(`${API_URL}?module=${apiMod}`, { method: 'GET', cache: 'no-store' });
         const json = await res.json();
@@ -884,40 +854,15 @@
             rows: Array.isArray(json.neighbors) ? json.neighbors : []
           };
           if (currentModule === mod) applyRankUI(mod);
-          return;
+        } else if (currentModule === mod) {
+          document.getElementById('ulbRankBadge').textContent = `🏆 ${mod === 'water' ? 'WATER STATE RANK' : 'STATE RANK'}: Unavailable`;
         }
       } catch (e) {
-        console.warn('Primary rank fetch failed:', e);
-      }
-
-      // Fallback for Water Charges: fetch directly via browser proxy if Google Script IP is blocked
-      if (mod === 'water') {
-        const target = 'https://propertytaxdashboard.allvy.com/apis/api/wc/collections';
-        const urls = [
-          target,
-          'https://corsproxy.io/?' + encodeURIComponent(target),
-          'https://api.allorigins.win/raw?url=' + encodeURIComponent(target)
-        ];
-        for (const u of urls) {
-          try {
-            const r = await fetch(u, { cache: 'no-store' });
-            const text = await r.text();
-            if (text.trim().startsWith('{')) {
-              const raw = JSON.parse(text);
-              if (raw.responseDetails && saveWcRecords(raw.responseDetails)) return;
-            }
-          } catch (err) {
-            // try next fallback
-          }
+        if (currentModule === mod) {
+          document.getElementById('ulbRankBadge').textContent = `🏆 ${mod === 'water' ? 'WATER STATE RANK' : 'STATE RANK'}: Offline`;
         }
       }
-
-      if (currentModule === mod) {
-        document.getElementById('ulbRankBadge').textContent =
-          `🏆 ${mod === 'water' ? 'WATER STATE RANK' : 'STATE RANK'}: Unavailable`;
-      }
     }
-
 
     function switchModule(mod) {
       currentModule = mod;
@@ -950,7 +895,6 @@
         wcdcb:    ['WATER CHARGES DCB REPORT', 'WC DCB Report']
       };
       document.getElementById('reportHeading').textContent = titles[mod][0];
-      document.getElementById('modalModuleLabel').textContent = titles[mod][1];
       renderTable();
       fetchLiveData();
     }
@@ -973,7 +917,7 @@
               ? json.master.map(m => ({ boundary: String(m.boundary).trim(), total: Number(m.total) || 0, balance: Number(m.balance) || 0 }))
               : REFERENCE_BOUNDARIES.map(b => ({ boundary: b, total: 0, balance: 0 }));
             collections = Array.isArray(json.collections)
-              ? json.collections.map(c => ({ date: normalizeDate(c.date), boundary: String(c.boundary).trim(), amount: Number(c.amount) || 0 }))
+              ? json.collections.map(c => ({ date: normalizeDate(c.date), boundary: String(c.boundary).trim(), amount: Number(c.amount) || 0, receiptNo: c.receiptNo || '' }))
               : [];
             lastUpdatedLabel = json.lastUpdated || 'No data uploaded yet';
             setBadge(`Live • ${mod === 'water' ? 'Water' : 'Property'} Synced`, 'live');
@@ -1386,30 +1330,44 @@
     function openMappingModal() {
       const { mode, headers } = pendingUpload;
       const box = document.getElementById('mappingFields');
+      const noteEl = document.getElementById('modalNoteText');
+      const btnEl = document.getElementById('confirmUploadBtn');
+      const modLabel = currentModule === 'water' ? 'Water Charges' : 'Property Tax';
       document.getElementById('uploadStatus').textContent = '';
 
       if (mode === 'dcb') {
         document.getElementById('modalTitle').textContent = 'Upload PT DCB Report (CSV)';
+        noteEl.innerHTML = '⚠️ Every upload <strong>completely replaces</strong> the previous PT DCB file in Google Sheets.';
+        btnEl.textContent = 'Replace & Save';
         box.innerHTML = `<div class="info-note">ℹ️ Auto-maps all standard columns from <strong>PT DCB.csv</strong> and calculates <strong>Collection %</strong> automatically.</div>`;
       } else if (mode === 'wcdcb') {
         document.getElementById('modalTitle').textContent = 'Upload WC DCB Report (CSV)';
+        noteEl.innerHTML = '⚠️ Every upload <strong>completely replaces</strong> the previous WC DCB file in Google Sheets.';
+        btnEl.textContent = 'Replace & Save';
         box.innerHTML = `<div class="info-note">ℹ️ Auto-reads column positions from <strong>WC DCB.csv</strong> (Sachivalayam, No.of Consumer No., Demand, Collection, Balance), skips Total/blank rows, and calculates <strong>Collection %</strong>.</div>`;
       } else if (mode === 'collections') {
         document.getElementById('modalTitle').textContent = 'Upload Collection Report (CSV)';
+        noteEl.innerHTML = `✅ <strong>Smart Merge Active for ${modLabel}:</strong> Existing records are preserved. Duplicate <strong>Receipt Numbers</strong> are updated/removed automatically.`;
+        btnEl.textContent = 'Merge & Save';
         box.innerHTML =
           buildSelect('colBoundary', 'Secretariat / Boundary Column *', headers, ['secretariat ward', 'sachivalayam', 'boundary', 'ward']) +
           buildSelect('colDate', 'Payment / Receipt Date Column *', headers, ['receipt date', 'payment date', 'date']) +
-          buildSelect('colAmount', 'Amount Paid Column *', headers, ['total collection', 'amount', 'paid', 'collection']);
+          buildSelect('colAmount', 'Amount Paid Column *', headers, ['total collection', 'amount', 'paid', 'collection']) +
+          buildSelect('colReceipt', 'Receipt Number Column (for Duplicate Removal) *', headers, ['receipt no', 'receipt number', 'receiptno', 'receipt']);
       } else if (mode === 'balance') {
         const itemLabel = currentModule === 'water' ? 'Balance Connection' : 'Balance Assessment';
         document.getElementById('modalTitle').textContent = `Upload ${itemLabel}s (CSV)`;
+        noteEl.innerHTML = `⚠️ Updates the Balance counts for <strong>${modLabel}</strong> in Google Sheets.`;
+        btnEl.textContent = 'Update & Save';
         box.innerHTML =
-          buildSelect('colBoundary', 'Secretariat Ward / Boundary Column *', headers, ['secretariat', 'sachivalayam', 'boundary', 'ward']) +
+          buildSelect('colBoundary', 'Secretariat Ward / Boundary Column *', headers, ['secretariat ward', 'sachivalayam', 'boundary', 'ward']) +
           `<div class="info-note">ℹ️ Each row counts as <strong>1 ${itemLabel}</strong> for that Secretariat.</div>`;
       } else {
         document.getElementById('modalTitle').textContent = 'Update Weekly Master (CSV)';
+        noteEl.innerHTML = `⚠️ Updates Total counts for <strong>${modLabel}</strong> (existing Balance counts are preserved).`;
+        btnEl.textContent = 'Replace & Save';
         box.innerHTML =
-          buildSelect('colBoundary', 'Secretariat / Boundary Column *', headers, ['secretariat', 'sachivalayam', 'boundary', 'ward']) +
+          buildSelect('colBoundary', 'Secretariat / Boundary Column *', headers, ['secretariat ward', 'sachivalayam', 'boundary', 'ward']) +
           buildSelect('colTotal', 'Total Count Column *', headers, ['total', 'assessment', 'connection', 'count']);
       }
       document.getElementById('uploadModal').classList.add('open');
@@ -1456,8 +1414,18 @@
             arrBal:    toNum(cols[9]), curBal:    toNum(cols[10]), totBal:   toNum(cols[11])
           }));
       } else if (mode === 'collections') {
-        const bCol = document.getElementById('colBoundary').value, dCol = document.getElementById('colDate').value, aCol = document.getElementById('colAmount').value;
-        payloadRows = rows.filter(r => r[bCol]).map(r => ({ date: normalizeDate(r[dCol]), boundary: String(r[bCol]).trim(), amount: toNum(r[aCol]) }));
+        const bCol = document.getElementById('colBoundary').value;
+        const dCol = document.getElementById('colDate').value;
+        const aCol = document.getElementById('colAmount').value;
+        const rCol = document.getElementById('colReceipt').value;
+        payloadRows = rows
+          .filter(r => r[bCol])
+          .map(r => ({
+            date: normalizeDate(r[dCol]),
+            boundary: String(r[bCol]).trim(),
+            amount: toNum(r[aCol]),
+            receiptNo: String(r[rCol] || '').trim()
+          }));
       } else if (mode === 'balance') {
         const bCol = document.getElementById('colBoundary').value, counts = {};
         rows.forEach(r => {
@@ -1473,8 +1441,12 @@
 
       btn.disabled = true;
       statusEl.style.color = '#c4b5fd';
-      statusEl.textContent = `Uploading ${payloadRows.length} rows to Google Sheets...`;
-      showLoader('Uploading in process...', `Saving ${payloadRows.length} rows to Google Sheets`);
+      statusEl.textContent = mode === 'collections'
+        ? `Merging ${payloadRows.length} rows & removing duplicates...`
+        : `Uploading ${payloadRows.length} rows to Google Sheets...`;
+      showLoader('Uploading in process...', mode === 'collections'
+        ? `Merging ${payloadRows.length} rows & removing duplicates`
+        : `Saving ${payloadRows.length} rows to Google Sheets`);
 
       try {
         const res = await fetch(API_URL, {
@@ -1484,9 +1456,11 @@
         const json = await res.json();
         if (json.status === 'ok') {
           statusEl.style.color = '#6ee7b7';
-          statusEl.textContent = `Success! Replaced previous data (${payloadRows.length} rows).`;
+          statusEl.textContent = mode === 'collections'
+            ? `Done! Added ${json.added} new, updated ${json.updated} duplicates. Total records: ${json.totalRows}.`
+            : `Success! Saved ${payloadRows.length} rows.`;
           await fetchLiveData();
-          setTimeout(() => closeModal(), 600);
+          setTimeout(() => closeModal(), 900);
         } else {
           statusEl.style.color = '#fca5a5';
           statusEl.textContent = 'Error: ' + (json.message || 'Upload failed');
@@ -1502,7 +1476,7 @@
 
     function downloadTemplate(type) {
       let csv = '';
-      if (type === 'collections') csv = 'Payment Date,Sachivalayam,Amount Paid\n' + getTodayISO() + ',SIVANAGAR,4500\n';
+      if (type === 'collections') csv = 'Receipt Date,Secretariat Ward,Total Collection,Receipt No\n' + getTodayISO() + ',SIVANAGAR,4500,RCPT12345\n';
       else if (type === 'balance') csv = 'Secretariat Ward\nSIVANAGAR\nSIVANAGAR\n';
       else csv = `Boundary Name,${currentModule === 'water' ? 'Connection Count' : 'Assessment Count'}\nSIVANAGAR,1076\n`;
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
